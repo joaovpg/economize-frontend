@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, getRouteApi } from "@tanstack/react-router";
 
+import { normalizeSearchText } from "../../../lib/text-search";
 import {
   allAccountsFilterValue,
   transactionRouteSearchSchema,
@@ -87,7 +88,7 @@ function TransactionsPage({ accounts, categories, data }: TransactionsPageProps)
     filterState.categories.length > 0 ||
     filterState.q.trim().length > 0;
   const visibleItems = useMemo(() => {
-    const normalizedSearchTerm = filterState.q.trim().toLocaleLowerCase("pt-BR");
+    const normalizedSearchTerm = normalizeSearchText(filterState.q);
 
     return data.itens.filter((item) => {
       if (selectedAccountIds.length > 0 && !selectedAccountIds.includes(item.contaId)) {
@@ -109,7 +110,7 @@ function TransactionsPage({ accounts, categories, data }: TransactionsPageProps)
         item.descricao,
         getCategoryLabel(item, categories),
         getAccountLabel(item, accounts),
-      ].some((value) => value.toLocaleLowerCase("pt-BR").includes(normalizedSearchTerm));
+      ].some((value) => normalizeSearchText(value).includes(normalizedSearchTerm));
     });
   }, [accounts, categories, data.itens, filterState.categories, filterState.q, selectedAccountIds]);
 

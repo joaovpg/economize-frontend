@@ -1,19 +1,12 @@
 import { buildCategoryTree } from "../../../../lib/category-tree";
+import { normalizeSearchText } from "../../../../lib/text-search";
 import { CategoryTreeNode } from "./CategoryTreeNode";
 
 import type { CategoriaResponse } from "../../../../services/categories/contracts";
 import type { CategoryNode } from "./category-types";
 
-function normalizeCategorySearch(value: string) {
-  return value
-    .trim()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-}
-
 function filterCategoryTree(tree: readonly CategoryNode[], query: string): CategoryNode[] {
-  const normalizedQuery = normalizeCategorySearch(query);
+  const normalizedQuery = normalizeSearchText(query);
 
   if (normalizedQuery.length === 0) {
     return [...tree];
@@ -23,7 +16,7 @@ function filterCategoryTree(tree: readonly CategoryNode[], query: string): Categ
     const children = node.children
       .map(filterNode)
       .filter((child): child is CategoryNode => child !== null);
-    const matches = normalizeCategorySearch(node.nome).includes(normalizedQuery);
+    const matches = normalizeSearchText(node.nome).includes(normalizedQuery);
 
     if (!matches && children.length === 0) {
       return null;
@@ -53,10 +46,10 @@ export function CategoryManagementTree({
   onToggle,
   pendingCategoryId,
   searchQuery,
-}: CategoryManagementTreeProps) {
+}: Readonly<CategoryManagementTreeProps>) {
   const tree = filterCategoryTree(buildCategoryTree(categories), searchQuery);
   const filteredCategoryCount = countCategoryTreeNodes(tree);
-  const hasSearch = normalizeCategorySearch(searchQuery).length > 0;
+  const hasSearch = normalizeSearchText(searchQuery).length > 0;
   const categoryLabel = filteredCategoryCount === 1 ? "categoria" : "categorias";
   const searchResultLabel = filteredCategoryCount === 1 ? "encontrada" : "encontradas";
   const displayedResultLabel = filteredCategoryCount === 1 ? "exibida" : "exibidas";
