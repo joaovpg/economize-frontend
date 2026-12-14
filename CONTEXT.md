@@ -106,6 +106,20 @@ _Evitar_: versão, timestamp, ETag
 Recusa de uma escrita porque o lançamento foi alterado depois de lido.
 _Evitar_: erro de concorrência, edição duplicada
 
+## Saldos
+
+**Saldo do dia**:
+Saldo ao fim de um dia do mês: o saldo de abertura mais tudo o que tem data financeira até aquele dia, inclusive, seja planejado ou efetivado.
+_Evitar_: saldo parcial, acumulado do dia
+
+**Saldo de hoje**:
+Saldo do dia na data corrente, exibido junto da data; só existe no mês atual e, sem movimentação hoje, repete o do último dia com movimentação.
+_Evitar_: saldo atual, saldo do banco
+
+**Saldo projetado**:
+Saldo do dia no último dia do mês consultado.
+_Evitar_: saldo final, saldo previsto
+
 ## Dados exibidos
 
 **Dado demonstrativo**:

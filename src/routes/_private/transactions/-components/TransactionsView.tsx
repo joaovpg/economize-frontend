@@ -11,7 +11,6 @@ import { FilterChip } from "../../../../components/FilterChip";
 import { Modal, ModalHeader, ModalTitle } from "../../../../components/Modal";
 import { PageHeading } from "../../../../components/PageHeading";
 import { TransactionFilters } from "../../../../components/TransactionFilters";
-import { formatCurrency } from "../../../../lib/formatters";
 import {
   allAccountsFilterValue,
   getMonthLabel,
@@ -29,7 +28,9 @@ import {
   type ConsultaTransacaoItem,
   type ConsultaTransacoesResponse,
 } from "../../../../services/transactions/contracts";
+import { TransactionBalanceCard } from "./TransactionBalanceCard";
 import { TransactionTable } from "./TransactionTable";
+
 type TransactionsViewProps = {
   accounts: readonly ContaResponse[];
   categories: readonly CategoriaResponse[];
@@ -51,57 +52,6 @@ type TransactionsViewProps = {
   search: TransactionSearch;
   selectedMonth: TransactionMonth;
 };
-
-type TransactionMetrics = {
-  entries: number;
-  openingBalance: number;
-  projectedBalance: number;
-  exits: number;
-};
-
-function isIncomeOrExpenseSummaryItem(item: ConsultaTransacaoItem) {
-  switch (item.origem) {
-    case "SALDO_INICIAL_CONTA":
-    case "TRANSFERENCIA":
-      return false;
-    case "TRANSACAO_SIMPLES":
-    case "TRANSACAO_RECORRENTE":
-    case "PARCELA":
-      return true;
-    default: {
-      const exhaustiveCheck: never = item.origem;
-      return exhaustiveCheck;
-    }
-  }
-}
-
-function getTransactionMetrics(
-  items: readonly ConsultaTransacaoItem[],
-  openingBalance: number,
-): TransactionMetrics {
-  let entries = 0;
-  let exits = 0;
-  const movement = items.reduce((total, item) => total + item.valor, 0);
-
-  for (const item of items) {
-    if (!isIncomeOrExpenseSummaryItem(item)) {
-      continue;
-    }
-
-    if (item.valor > 0) {
-      entries += item.valor;
-    } else if (item.valor < 0) {
-      exits += Math.abs(item.valor);
-    }
-  }
-
-  return {
-    entries,
-    exits,
-    openingBalance,
-    projectedBalance: openingBalance + movement,
-  };
-}
 
 function MonthStepper({
   className,
@@ -154,90 +104,6 @@ function MonthStepper({
   );
 }
 
-function BalanceHero({
-  data,
-  hasTransactionScope,
-  includePreviousBalance,
-  items,
-}: {
-  data: ConsultaTransacoesResponse;
-  hasTransactionScope: boolean;
-  includePreviousBalance: boolean;
-  items: readonly ConsultaTransacaoItem[];
-}) {
-  const showOpeningBalance = includePreviousBalance && !hasTransactionScope;
-  const openingBalance = showOpeningBalance ? data.saldoAbertura : 0;
-  const metrics = getTransactionMetrics(items, openingBalance);
-  const isScenario = hasTransactionScope || !includePreviousBalance;
-
-  return (
-    <section
-      aria-labelledby="transactions-projection-title"
-      className="overflow-hidden rounded-surface border border-border bg-surface p-4 text-foreground md:p-6"
-    >
-      {showOpeningBalance && (
-        <div className="mb-6 flex items-start justify-between gap-4 border-b border-border pb-6 sm:items-center">
-          <div className="min-w-0">
-            <h2 className="m-0 text-caption text-muted" id="transactions-opening-balance-title">
-              Saldo de abertura
-            </h2>
-            <p className="m-0 mt-1 text-body text-muted">Seu ponto de partida no mês</p>
-          </div>
-          <strong className="text-body-strong whitespace-nowrap tabular-nums">
-            {formatCurrency(metrics.openingBalance)}
-          </strong>
-        </div>
-      )}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-[minmax(var(--spacing-metric-min),1.35fr)_repeat(2,minmax(0,1fr))] lg:items-center">
-        <div className="col-span-2 min-w-0 lg:col-span-1">
-          <p className="m-0 text-caption text-muted" id="transactions-projection-title">
-            {hasTransactionScope
-              ? `Projeção do recorte em ${getMonthLabel(data.fim)}`
-              : `Saldo projetado em ${getMonthLabel(data.fim)}`}
-          </p>
-          <p className="m-0 mt-2 text-metric">{formatCurrency(metrics.projectedBalance)}</p>
-          {isScenario && (
-            <p className="m-0 mt-1 text-caption text-muted">
-              Cenário calculado a partir de R$ 0,00 com os movimentos exibidos.
-            </p>
-          )}
-        </div>
-        <Metric label="Entradas" tone="success" value={metrics.entries} />
-        <Metric label="Saídas" tone="danger" value={-metrics.exits} />
-      </div>
-    </section>
-  );
-}
-
-function Metric({
-  label,
-  tone,
-  value,
-}: {
-  label: string;
-  tone: "danger" | "success";
-  value: number;
-}) {
-  let toneClassName = tone === "success" ? "text-success" : "text-danger";
-  if (value === 0) toneClassName = "text-foreground";
-  const sign = Math.sign(value);
-  const formattedValue = formatCurrency(Math.abs(value));
-  let displayValue = formattedValue;
-  if (sign > 0) displayValue = `+ ${formattedValue}`;
-  if (sign < 0) displayValue = `− ${formattedValue}`;
-
-  return (
-    <div className="min-w-0 border-t border-border pt-4 lg:border-t-0 lg:border-l lg:border-border lg:pl-5">
-      <p className="m-0 text-caption text-muted">{label}</p>
-      <strong
-        className={`mt-2 block text-body-strong whitespace-nowrap tabular-nums ${toneClassName}`}
-      >
-        {displayValue}
-      </strong>
-    </div>
-  );
-}
-
 function TransactionsHeader({
   data,
   filterTriggerRef,
@@ -247,16 +113,18 @@ function TransactionsHeader({
   onOpenFilters,
   search,
   selectedMonth,
-}: Pick<
-  TransactionsViewProps,
-  | "data"
-  | "filterTriggerRef"
-  | "isFiltersOpen"
-  | "onMonthChange"
-  | "onOpenCreation"
-  | "onOpenFilters"
-  | "search"
-  | "selectedMonth"
+}: Readonly<
+  Pick<
+    TransactionsViewProps,
+    | "data"
+    | "filterTriggerRef"
+    | "isFiltersOpen"
+    | "onMonthChange"
+    | "onOpenCreation"
+    | "onOpenFilters"
+    | "search"
+    | "selectedMonth"
+  >
 >) {
   return (
     <>
@@ -462,7 +330,7 @@ function TransactionsFrame({
   );
 }
 
-export function TransactionsView(props: TransactionsViewProps) {
+export function TransactionsView(props: Readonly<TransactionsViewProps>) {
   const showOpeningBalance = props.search.includePreviousBalance && !props.hasTransactionScope;
   const isScenario = props.hasTransactionScope || !props.search.includePreviousBalance;
   const unfilteredBalanceLabel = isScenario ? "Acumulado do mês" : "Saldo do dia";
@@ -471,7 +339,7 @@ export function TransactionsView(props: TransactionsViewProps) {
   return (
     <TransactionsFrame props={props}>
       <TransactionsHeader {...props} />
-      <BalanceHero
+      <TransactionBalanceCard
         data={props.data}
         hasTransactionScope={props.hasTransactionScope}
         includePreviousBalance={props.search.includePreviousBalance}
