@@ -57,18 +57,6 @@ function getAllTreeItems<TSelectionKey extends string>(
   });
 }
 
-function getBranchKeys<TSelectionKey extends string>(
-  items: readonly FilterTreeItem<TSelectionKey>[],
-): string[] {
-  return items.flatMap<string>((item) => {
-    if (hasChildren(item)) {
-      return [item.id, ...getBranchKeys(item.children)];
-    }
-
-    return [];
-  });
-}
-
 function getTreeSelectionKeys<TSelectionKey extends string>(
   items: readonly FilterTreeItem<TSelectionKey>[],
   selectedKeys: ReadonlySet<TSelectionKey>,
@@ -215,7 +203,6 @@ export function FilterTree<TSelectionKey extends string>({
     <Tree
       aria-label={ariaLabel}
       className="grid gap-2 outline-none"
-      defaultExpandedKeys={getBranchKeys(items)}
       onSelectionChange={handleSelectionChange}
       selectedKeys={currentTreeSelection}
       selectionBehavior="toggle"

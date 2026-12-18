@@ -138,6 +138,11 @@ export function TransactionRepetitionFields({
 
           <div className="grid min-w-0 gap-4 sm:grid-cols-2">
             <Select
+              description={
+                repeticao.termino.tipo === "INDEFINIDO"
+                  ? "A repetição continua até ser encerrada."
+                  : undefined
+              }
               errorMessage={repeticaoErrors?.termino?.tipo?.message}
               isDisabled={isDisabled}
               label="Termina"
@@ -248,12 +253,8 @@ function TerminoDetalhe({
         />
       );
     case "INDEFINIDO":
-      return (
-        <p className="m-0 self-end pb-4 text-caption text-muted">
-          A repetição continua até ser encerrada.
-        </p>
-      );
     case "PARCELAS":
+      // "Nunca" mostra a explicação no próprio campo "Termina"; "Parcelas" usa campos próprios.
       return null;
     default: {
       const exhaustive: never = termino.tipo;

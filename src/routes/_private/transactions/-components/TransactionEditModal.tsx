@@ -583,7 +583,6 @@ export function TransactionEditModal({
                   name="situacao"
                   render={({ field }) => (
                     <TransactionSituationField
-                      isRequired
                       description={
                         isRepetitionEditable && repetitionActive
                           ? "Vale só para a primeira ocorrência"
