@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -26,6 +26,7 @@ import { type CategoriaResponse } from "../../../../services/categories/contract
 import { postTransacao } from "../../../../services/transactions/api";
 import { transactionsQueryKey } from "../../../../services/transactions/queries";
 import { postTransferencia } from "../../../../services/transfers/api";
+import { hasFinePointer } from "../../../../utils/pointer";
 import { DiscardChangesModal, type DiscardAction } from "./DiscardChangesModal";
 import { applyFormError, getServerFieldName } from "./form-errors";
 import {
@@ -36,7 +37,7 @@ import {
   type FormularioOperacaoFinanceira,
 } from "./transaction-form";
 import { createRepeticaoFormValues } from "./transaction-repetition-form";
-import { AccountSelect, CategorySelect } from "./TransactionFormFields";
+import { AccountSelect, CategorySelect, TransactionSituationField } from "./TransactionFormFields";
 import { TransactionRepetitionFields } from "./TransactionRepetitionFields";
 
 interface TransactionCreationModalProps {
@@ -50,6 +51,13 @@ interface TransactionCreationModalProps {
 type CreateOperationResponse =
   | Awaited<ReturnType<typeof postTransacao>>
   | Awaited<ReturnType<typeof postTransferencia>>;
+
+/** Um único seletor reúne o tipo da transação e a transferência. */
+type OperationKind = FormularioOperacaoFinanceira["tipo"] | "TRANSFERENCIA";
+
+function isOperationKind(value: string): value is OperationKind {
+  return value === "DESPESA" || value === "RECEITA" || value === "TRANSFERENCIA";
+}
 
 function getTransactionCreationField(
   field: string | undefined,
@@ -113,6 +121,12 @@ export function TransactionCreationModal({
   const initialEntryDate = getInitialEntryDate(selectedMonth);
   const [discardAction, setDiscardAction] = useState<DiscardAction>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
+  // Foco inicial e retorno após "Salvar e adicionar outra": o valor é o primeiro dado digitado.
+  const amountInputRef = useRef<HTMLInputElement>(null);
+  // Em toque, focar o valor abre o teclado numérico e desloca a tela: o foco automático fica só para
+  // dispositivos com mouse.
+  const [focusAmountAutomatically] = useState(hasFinePointer);
   const queryClient = useQueryClient();
   const createMutation = useMutation<
     CreateOperationResponse,
@@ -139,7 +153,9 @@ export function TransactionCreationModal({
     control,
     formState: { errors, isDirty, isSubmitting },
     handleSubmit,
+    reset,
     setError,
+    setFocus,
     setValue,
     clearErrors,
   } = useForm<FormularioOperacaoFinanceira>({
@@ -161,6 +177,7 @@ export function TransactionCreationModal({
     resolver: zodResolver(formularioOperacaoFinanceiraSchema),
   });
   const tipoOperacao = useWatch({ control, name: "tipoOperacao" });
+  const tipo = useWatch({ control, name: "tipo" });
   const situation = useWatch({ control, name: "situacao" });
   const entryDate = useWatch({ control, name: "data" });
   const repetitionActive = useWatch({ control, name: "repeticao.ativa" });
@@ -172,6 +189,7 @@ export function TransactionCreationModal({
   const originAccountId = useWatch({ control, name: "contaOrigemId" });
   const destinationAccountId = useWatch({ control, name: "contaDestinoId" });
   const originAccount = accounts.find((account) => account.id === originAccountId);
+  const operationKind: OperationKind = tipoOperacao === "TRANSFERENCIA" ? "TRANSFERENCIA" : tipo;
 
   useEffect(() => {
     if (tipoOperacao !== "TRANSFERENCIA" || !originAccountId || !destinationAccountId) {
@@ -237,8 +255,28 @@ export function TransactionCreationModal({
     });
   };
 
-  const handleFormSubmit = async (data: FormularioOperacaoFinanceira) => {
+  const handleKindChange = (kind: OperationKind) => {
+    if (kind === "TRANSFERENCIA") {
+      if (tipoOperacao !== "TRANSFERENCIA") {
+        handleOperationChange("TRANSFERENCIA");
+      }
+
+      return;
+    }
+
+    setValue("tipo", kind, { shouldDirty: true, shouldValidate: false });
+
+    if (tipoOperacao !== "TRANSACAO") {
+      handleOperationChange("TRANSACAO");
+    }
+  };
+
+  const handleFormSubmit = async (
+    data: FormularioOperacaoFinanceira,
+    { keepOpen }: { keepOpen: boolean },
+  ) => {
     setSubmitError(null);
+    setSavedMessage(null);
 
     if (data.tipoOperacao === "TRANSFERENCIA") {
       const selectedOriginAccount = accounts.find((account) => account.id === data.contaOrigemId);
@@ -273,12 +311,55 @@ export function TransactionCreationModal({
       return;
     }
 
-    await onSaved(getSuccessMessage(data.tipoOperacao));
+    if (!keepOpen) {
+      await onSaved(getSuccessMessage(data.tipoOperacao));
+      return;
+    }
+
+    // Mantém data, tipo, conta, categoria e situação; limpa o que muda de uma movimentação para outra.
+    reset({
+      categoriaId: data.categoriaId,
+      contaDestinoId: data.contaDestinoId,
+      contaId: data.contaId,
+      contaOrigemId: data.contaOrigemId,
+      data: data.data,
+      descricao: "",
+      observacoes: "",
+      repeticao: createRepeticaoFormValues(false),
+      situacao: data.situacao,
+      tipo: data.tipo,
+      tipoOperacao: data.tipoOperacao,
+      valor: "",
+    });
+    setSavedMessage(`${getSuccessMessage(data.tipoOperacao)} Pode cadastrar a próxima.`);
+    if (focusAmountAutomatically) {
+      setFocus("valor");
+    }
   };
+
+  const saveAndAddAnother = () => {
+    void handleSubmit((data) => handleFormSubmit(data, { keepOpen: true }))();
+  };
+
+  // Ctrl+Enter (Cmd+Enter no Mac) salva e mantém o formulário aberto para a próxima.
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) || isSubmitting) {
+        return;
+      }
+
+      event.preventDefault();
+      saveAndAddAnother();
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  });
 
   return (
     <>
       <Modal
+        initialFocus={focusAmountAutomatically ? amountInputRef : undefined}
         isDismissable={!isSubmitting && discardAction === null}
         isKeyboardDismissDisabled={isSubmitting}
         isOpen
@@ -295,83 +376,35 @@ export function TransactionCreationModal({
             Informe os dados da movimentação que deseja cadastrar.
           </ModalDescription>
         </ModalHeader>
-        <form className="contents" noValidate onSubmit={handleSubmit(handleFormSubmit)}>
+        <form
+          className="contents"
+          noValidate
+          onSubmit={handleSubmit((data) => handleFormSubmit(data, { keepOpen: false }))}
+        >
           <ModalBody>
             {submitError && <InlineMessage tone="danger">{submitError}</InlineMessage>}
-            <Controller
-              control={control}
-              name="tipoOperacao"
-              render={({ field }) => (
-                <RadioGroup
-                  orientation="horizontal"
-                  isDisabled={isSubmitting}
-                  isRequired
-                  label="Tipo de movimentação"
-                  name={field.name}
-                  onBlur={field.onBlur}
-                  onChange={(nextValue) => {
-                    switch (nextValue) {
-                      case "TRANSACAO":
-                      case "TRANSFERENCIA":
-                        handleOperationChange(nextValue);
-                        break;
-                    }
-                  }}
-                  value={field.value}
-                >
-                  <RadioItem focusOnOpen value="TRANSACAO">
-                    Transação
-                  </RadioItem>
-                  <RadioItem value="TRANSFERENCIA">Transferência</RadioItem>
-                </RadioGroup>
-              )}
-            />
+            {savedMessage && <InlineMessage tone="success">{savedMessage}</InlineMessage>}
 
-            {tipoOperacao !== "TRANSFERENCIA" && (
-              <Controller
-                control={control}
-                name="tipo"
-                render={({ field }) => (
-                  <RadioGroup
-                    orientation="horizontal"
-                    isDisabled={isSubmitting}
-                    isRequired
-                    label="Tipo"
-                    name={field.name}
-                    onBlur={field.onBlur}
-                    onChange={field.onChange}
-                    value={field.value}
-                    errorMessage={errors.tipo?.message}
-                  >
-                    <RadioItem value="DESPESA">Despesa</RadioItem>
-                    <RadioItem value="RECEITA">Receita</RadioItem>
-                  </RadioGroup>
-                )}
-              />
-            )}
+            <RadioGroup
+              orientation="horizontal"
+              errorMessage={errors.tipo?.message}
+              isDisabled={isSubmitting}
+              isRequired
+              label="Tipo"
+              name="tipo"
+              onChange={(nextValue) => {
+                if (isOperationKind(nextValue)) {
+                  handleKindChange(nextValue);
+                }
+              }}
+              value={operationKind}
+            >
+              <RadioItem value="DESPESA">Despesa</RadioItem>
+              <RadioItem value="RECEITA">Receita</RadioItem>
+              <RadioItem value="TRANSFERENCIA">Transferência</RadioItem>
+            </RadioGroup>
 
-            <div className="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,1fr)_var(--spacing-form-aside)]">
-              <Controller
-                control={control}
-                name="descricao"
-                render={({ field }) => (
-                  <TextField
-                    autoComplete="off"
-                    className="min-w-0"
-                    errorMessage={errors.descricao?.message}
-                    isDisabled={isSubmitting}
-                    isRequired
-                    label="Descrição"
-                    maxLength={255}
-                    name={field.name}
-                    onBlur={field.onBlur}
-                    onChange={field.onChange}
-                    ref={field.ref}
-                    placeholder="Ex.: Supermercado"
-                    value={field.value}
-                  />
-                )}
-              />
+            <div className="grid min-w-0 gap-4 sm:grid-cols-2">
               <Controller
                 control={control}
                 name="valor"
@@ -386,15 +419,15 @@ export function TransactionCreationModal({
                     name={field.name}
                     onBlur={field.onBlur}
                     onChange={field.onChange}
-                    ref={field.ref}
+                    ref={(node) => {
+                      field.ref(node);
+                      amountInputRef.current = node;
+                    }}
                     placeholder="R$ 0,00"
                     value={field.value}
                   />
                 )}
               />
-            </div>
-
-            <div className="grid min-w-0 gap-4 sm:grid-cols-2">
               <Controller
                 control={control}
                 name="data"
@@ -405,12 +438,7 @@ export function TransactionCreationModal({
                     isDisabled={isSubmitting}
                     isRequired
                     label="Data financeira"
-                    maxValue={
-                      (tipoOperacao === "TRANSACAO" || tipoOperacao === "TRANSFERENCIA") &&
-                      situation === "EFETIVADA"
-                        ? today(transactionTimeZone)
-                        : undefined
-                    }
+                    maxValue={situation === "EFETIVADA" ? today(transactionTimeZone) : undefined}
                     name={field.name}
                     onBlur={field.onBlur}
                     onChange={(date) => field.onChange(date?.toString() ?? "")}
@@ -419,36 +447,46 @@ export function TransactionCreationModal({
                   />
                 )}
               />
-              {tipoOperacao === "TRANSACAO" || tipoOperacao === "TRANSFERENCIA" ? (
-                <Controller
-                  control={control}
-                  name="situacao"
-                  render={({ field }) => (
-                    <RadioGroup
-                      orientation="horizontal"
-                      description={
-                        tipoOperacao === "TRANSACAO" && repetitionActive
-                          ? "Vale só para a primeira ocorrência"
-                          : undefined
-                      }
-                      isDisabled={isSubmitting}
-                      isRequired
-                      label="Situação"
-                      name={field.name}
-                      onBlur={field.onBlur}
-                      onChange={field.onChange}
-                      value={field.value}
-                      errorMessage={errors.situacao?.message}
-                    >
-                      <RadioItem value="PLANEJADA">Planejada</RadioItem>
-                      <RadioItem value="EFETIVADA">Efetivada</RadioItem>
-                    </RadioGroup>
-                  )}
-                />
-              ) : (
-                <div />
-              )}
             </div>
+
+            <Controller
+              control={control}
+              name="situacao"
+              render={({ field }) => (
+                <TransactionSituationField
+                  description={
+                    tipoOperacao === "TRANSACAO" && repetitionActive
+                      ? "Vale só para a primeira ocorrência"
+                      : undefined
+                  }
+                  isDisabled={isSubmitting}
+                  onChange={field.onChange}
+                  value={field.value}
+                />
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="descricao"
+              render={({ field }) => (
+                <TextField
+                  autoComplete="off"
+                  className="min-w-0"
+                  errorMessage={errors.descricao?.message}
+                  isDisabled={isSubmitting}
+                  isRequired
+                  label="Descrição"
+                  maxLength={255}
+                  name={field.name}
+                  onBlur={field.onBlur}
+                  onChange={field.onChange}
+                  ref={field.ref}
+                  placeholder="Ex.: Supermercado"
+                  value={field.value}
+                />
+              )}
+            />
 
             {tipoOperacao === "TRANSFERENCIA" ? (
               <div className="grid min-w-0 gap-4 sm:grid-cols-2">
@@ -567,6 +605,16 @@ export function TransactionCreationModal({
               variant="secondary"
             >
               Cancelar
+            </Button>
+            <Button
+              aria-keyshortcuts="Control+Enter Meta+Enter"
+              isDisabled={isSubmitting}
+              onPress={saveAndAddAnother}
+              size="sm"
+              type="button"
+              variant="secondary"
+            >
+              Salvar e adicionar outra
             </Button>
             <Button isDisabled={isSubmitting} isPending={isSubmitting} size="sm" type="submit">
               {getSubmitLabel(tipoOperacao)}

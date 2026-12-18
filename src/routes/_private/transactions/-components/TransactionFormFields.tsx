@@ -1,5 +1,7 @@
+import { Checkbox } from "../../../../components/fields/Checkbox";
 import { RadioGroup, RadioItem } from "../../../../components/fields/RadioGroup";
 import { Select, SelectItem } from "../../../../components/fields/Select";
+import { Description } from "../../../../components/primitives/field/Description";
 import { buildCategoryTree, type CategoryTreeNode } from "../../../../lib/category-tree";
 import { type ContaResponse } from "../../../../services/accounts/contracts";
 import { type CategoriaResponse } from "../../../../services/categories/contracts";
@@ -201,11 +203,6 @@ const transactionTypeChoices = [
   { label: "Receita", value: "RECEITA" },
 ] satisfies readonly Choice<TransactionType>[];
 
-const transactionSituationChoices = [
-  { label: "Efetivada", value: "EFETIVADA" },
-  { label: "Planejada", value: "PLANEJADA" },
-] satisfies readonly Choice<TransactionSituation>[];
-
 export function TransactionTypeField({
   focusOnOpen = false,
   isDisabled = false,
@@ -248,41 +245,38 @@ export function TransactionTypeField({
   );
 }
 
+/**
+ * Marcado grava `EFETIVADA`; desmarcado grava `PLANEJADA`. Cartão largo, com o mesmo tom do bloco
+ * "Repetir", para o checkbox não parecer solto no formulário.
+ */
 export function TransactionSituationField({
   description,
   isDisabled = false,
-  isRequired = false,
   onChange,
   value,
 }: {
   description?: string;
   isDisabled?: boolean;
-  isRequired?: boolean;
   onChange: (value: TransactionSituation) => void;
   value: TransactionSituation;
 }) {
   return (
-    <RadioGroup
-      orientation="horizontal"
-      description={description}
-      isDisabled={isDisabled}
-      isRequired={isRequired}
-      label="Situação"
-      name="situacao"
-      onChange={(nextValue) => {
-        const nextSituation = getChoiceValue(transactionSituationChoices, nextValue);
-
-        if (nextSituation !== undefined) {
-          onChange(nextSituation);
-        }
-      }}
-      value={value}
-    >
-      {transactionSituationChoices.map((choice) => (
-        <RadioItem key={choice.value} value={choice.value}>
-          {choice.label}
-        </RadioItem>
-      ))}
-    </RadioGroup>
+    <div className="grid min-w-0 gap-1 rounded-control border border-border bg-surface-muted px-3 py-3">
+      <div className="flex min-h-8 items-center">
+        <Checkbox
+          isDisabled={isDisabled}
+          isSelected={value === "EFETIVADA"}
+          onChange={(isSelected) => onChange(isSelected ? "EFETIVADA" : "PLANEJADA")}
+        >
+          Efetivada
+        </Checkbox>
+      </div>
+      <Description className="ml-6">
+        {value === "EFETIVADA"
+          ? "Movimentação já realizada."
+          : "Marque se já aconteceu; sem marcar, fica planejada."}
+      </Description>
+      {description && <Description className="ml-6">{description}</Description>}
+    </div>
   );
 }
