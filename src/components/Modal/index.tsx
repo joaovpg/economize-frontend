@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
   type ComponentPropsWithRef,
@@ -29,8 +30,11 @@ import { Button, type ButtonProps } from "../Button";
 // Mobile first. Formulários `md` e `lg` ocupam a tela inteira no celular; confirmações
 // (`alertdialog` ou `sm`) continuam como cartão em todos os tamanhos. A partir de `md` todo
 // diálogo vira um cartão centralizado.
+// O overlay acompanha a área visível do navegador (`useVisualViewportVars`), e não a viewport de
+// layout: com o teclado virtual aberto, o modal precisa caber acima dele e a área visível pode
+// deslocar-se durante a digitação.
 const overlayStyles = tv({
-  base: "fixed inset-0 isolate z-20 flex justify-center overflow-hidden bg-scrim transition-opacity duration-200 ease-out motion-reduce:transition-none",
+  base: "fixed inset-x-0 top-[var(--modal-viewport-top,0px)] h-[var(--modal-viewport-height,100dvh)] isolate z-20 flex justify-center overflow-hidden bg-scrim transition-opacity duration-200 ease-out motion-reduce:transition-none",
   defaultVariants: {
     presentation: "card",
   },
@@ -56,9 +60,9 @@ const modalStyles = tv({
   },
   variants: {
     presentation: {
-      card: "max-h-[calc(var(--visual-viewport-height,100dvh)-2rem)] rounded-surface border border-border shadow-dialog",
+      card: "max-h-full rounded-surface border border-border shadow-dialog",
       fullScreen:
-        "h-dvh max-w-none md:h-auto md:max-h-[calc(var(--visual-viewport-height,100dvh)-2rem)] md:rounded-surface md:border md:border-border md:shadow-dialog",
+        "h-full max-w-none md:h-auto md:max-h-full md:rounded-surface md:border md:border-border md:shadow-dialog",
     },
     size: {
       sm: "md:max-w-sm",
@@ -247,6 +251,36 @@ export function ModalTrigger(props: ModalTriggerProps) {
 }
 
 /**
+ * Mantém `--modal-viewport-top` e `--modal-viewport-height` iguais à área visível do navegador,
+ * inclusive com o teclado virtual aberto. Os valores ficam em variáveis CSS no `<html>`, sem estado
+ * React, para não re-renderizar o formulário a cada deslocamento da área visível.
+ */
+function useVisualViewportVars() {
+  useEffect(() => {
+    const viewport = window.visualViewport;
+
+    if (!viewport) {
+      return undefined;
+    }
+
+    const root = document.documentElement;
+    const sync = () => {
+      root.style.setProperty("--modal-viewport-top", `${viewport.offsetTop}px`);
+      root.style.setProperty("--modal-viewport-height", `${viewport.height}px`);
+    };
+
+    sync();
+    viewport.addEventListener("resize", sync);
+    viewport.addEventListener("scroll", sync);
+
+    return () => {
+      viewport.removeEventListener("resize", sync);
+      viewport.removeEventListener("scroll", sync);
+    };
+  }, []);
+}
+
+/**
  * Modal reutilizável com estado controlado ou gerenciado por ModalTrigger.
  *
  * O componente usa um portal no document.body por meio do React Aria, bloqueia a rolagem da página
@@ -273,6 +307,8 @@ export function Modal({
   ...overlayProps
 }: Readonly<ModalProps>) {
   const presentation = role === "dialog" && size !== "sm" ? "fullScreen" : "card";
+
+  useVisualViewportVars();
 
   useLayoutEffect(() => {
     const shouldFocus = isOpen === true || (isOpen === undefined && defaultOpen === true);

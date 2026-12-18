@@ -115,7 +115,7 @@ export function DatePicker({
             </FieldGroup>
             <FieldError reserveSpace={reserveErrorSpace}>{errorMessage}</FieldError>
             <Popover
-              className="max-w-[calc(100vw-1rem)] overflow-auto p-3"
+              className="w-fit min-w-0 max-w-[calc(100vw-1rem)] overflow-auto p-3"
               placement="bottom start"
             >
               <Dialog aria-label={`Calendário para ${label ?? "data"}`} className="outline-none">
