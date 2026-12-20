@@ -13,6 +13,7 @@ import { Switch } from "../../../components/fields/Switch";
 import { IconSlot } from "../../../components/IconSlot";
 import { InlineMessage } from "../../../components/InlineMessage";
 import { Link } from "../../../components/Link";
+import { PageContainer } from "../../../components/PageContainer";
 import { PageHeading } from "../../../components/PageHeading";
 import { isApiError } from "../../../lib/api-errors";
 import { putConta } from "../../../services/accounts/api";
@@ -214,166 +215,160 @@ function AccountsPage() {
   };
 
   return (
-    <section
-      aria-labelledby="accounts-title"
-      className="flex min-w-0 flex-col px-0 pt-8 pb-10 max-lg:px-4 max-md:pt-6 max-md:pb-8"
-    >
-      <div className="flex w-full max-w-7xl flex-col gap-8 self-center">
-        <Link
-          className="justify-start! self-start"
-          leadingIcon={<ArrowLeftIcon aria-hidden="true" />}
-          linkVariant="back"
-          to="/transactions"
-          size="sm"
-          variant="link"
+    <PageContainer aria-labelledby="accounts-title">
+      <Link
+        className="justify-start! self-start"
+        leadingIcon={<ArrowLeftIcon aria-hidden="true" />}
+        linkVariant="back"
+        to="/transactions"
+        size="sm"
+        variant="link"
+      >
+        Voltar para transações
+      </Link>
+
+      <header className="flex flex-col items-start gap-4 md:flex-row md:items-end md:justify-between md:gap-5">
+        <PageHeading
+          description="Tenha suas contas em um só lugar para registrar movimentações com mais contexto."
+          id="accounts-title"
+          title="Contas"
+        />
+        <Button
+          className="w-full md:w-auto"
+          isDisabled={pendingAccountId !== null}
+          leadingIcon={<PlusIcon aria-hidden="true" />}
+          onPress={handleOpenCreate}
+          size="md"
         >
-          Voltar para transações
-        </Link>
+          Nova conta
+        </Button>
+      </header>
 
-        <header className="flex items-end justify-between gap-5 max-sm:flex-col max-sm:items-start max-sm:gap-4">
-          <PageHeading
-            description="Tenha suas contas em um só lugar para registrar movimentações com mais contexto."
-            eyebrow="Organização financeira"
-            id="accounts-title"
-            title="Contas"
-          />
-          <Button
-            className="w-full md:w-auto"
-            isDisabled={pendingAccountId !== null}
-            leadingIcon={<PlusIcon aria-hidden="true" />}
-            onPress={handleOpenCreate}
-            size="md"
-          >
-            Nova conta
-          </Button>
-        </header>
+      {feedback && <InlineMessage>{feedback}</InlineMessage>}
+      {toggleError && !pendingToggle && <InlineMessage tone="danger">{toggleError}</InlineMessage>}
 
-        {feedback && <InlineMessage>{feedback}</InlineMessage>}
-        {toggleError && !pendingToggle && (
-          <InlineMessage tone="danger">{toggleError}</InlineMessage>
-        )}
-
-        <Card as="section" aria-labelledby="accounts-list-title">
-          <CardHeader className="flex-col items-start md:flex-row md:items-center">
-            <div className="min-w-0">
-              <h2 className="m-0 text-title text-foreground" id="accounts-list-title">
-                Todas as contas
-              </h2>
-              <p className="m-0 mt-1 text-caption text-muted">
-                {filteredAccounts.length}{" "}
-                {filteredAccounts.length === 1 ? "registro encontrado" : "registros encontrados"}
-              </p>
-            </div>
-            <fieldset className="flex flex-wrap gap-2 border-0 p-0">
-              <legend className="sr-only">Filtrar contas por status</legend>
-              {accountStatusFilters.map((filter) => {
-                return (
-                  <Button
-                    aria-pressed={filter.value === accountStatus}
-                    key={filter.value}
-                    onPress={() => setAccountStatus(filter.value)}
-                    size="sm"
-                    variant="filter"
-                  >
-                    {filter.label}
-                  </Button>
-                );
-              })}
-            </fieldset>
-          </CardHeader>
-          <CardBody spacing="none">
-            {filteredAccounts.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse">
-                  <caption className="sr-only">Contas cadastradas</caption>
-                  <thead>
-                    <tr className="border-b border-border">
-                      <th
-                        className="px-5 py-3 text-left text-caption text-muted max-sm:px-4"
-                        scope="col"
-                      >
-                        Conta
-                      </th>
-                      <th
-                        className="px-5 py-3 text-left text-caption text-muted max-sm:px-4"
-                        scope="col"
-                      >
-                        Status
-                      </th>
-                      <th
-                        className="px-5 py-3 text-left text-caption text-muted max-sm:hidden"
-                        scope="col"
-                      >
-                        Data inicial
-                      </th>
-                      <th
-                        className="px-5 py-3 text-right text-caption text-muted max-sm:px-4"
-                        scope="col"
-                      >
-                        Saldo inicial
-                      </th>
-                      <th
-                        className="px-5 py-3 text-right text-caption text-muted max-sm:px-4"
-                        scope="col"
-                      >
-                        <span className="sr-only">Ações</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredAccounts.map((account) => (
-                      <tr className="border-b border-border last:border-b-0" key={account.id}>
-                        <td className="min-w-0 px-5 py-4 align-middle max-sm:px-4">
-                          <span className="block truncate text-body-strong text-foreground">
-                            {account.nome}
-                          </span>
-                          <span className="mt-1 block text-caption text-muted">
-                            {account.moeda}
-                          </span>
-                        </td>
-                        <td className="px-5 py-4 align-middle max-sm:px-4">
+      <Card as="section" aria-labelledby="accounts-list-title">
+        <CardHeader className="flex-col items-start md:flex-row md:items-center">
+          <div className="min-w-0">
+            <h2 className="m-0 text-title text-foreground" id="accounts-list-title">
+              Todas as contas
+            </h2>
+            <p className="m-0 mt-1 text-caption text-muted">
+              {filteredAccounts.length}{" "}
+              {filteredAccounts.length === 1 ? "registro encontrado" : "registros encontrados"}
+            </p>
+          </div>
+          <fieldset className="flex flex-wrap gap-2 border-0 p-0">
+            <legend className="sr-only">Filtrar contas por status</legend>
+            {accountStatusFilters.map((filter) => {
+              return (
+                <Button
+                  aria-pressed={filter.value === accountStatus}
+                  key={filter.value}
+                  onPress={() => setAccountStatus(filter.value)}
+                  size="sm"
+                  variant="filter"
+                >
+                  {filter.label}
+                </Button>
+              );
+            })}
+          </fieldset>
+        </CardHeader>
+        <CardBody spacing="none">
+          {filteredAccounts.length > 0 ? (
+            <div className="relative overflow-x-auto">
+              <table className="w-full border-collapse">
+                <caption className="sr-only">Contas cadastradas</caption>
+                <thead>
+                  <tr className="border-b border-border">
+                    <th
+                      className="px-5 py-3 text-left text-caption text-muted max-sm:px-2"
+                      scope="col"
+                    >
+                      Conta
+                    </th>
+                    <th
+                      className="px-5 py-3 text-left text-caption text-muted max-sm:hidden"
+                      scope="col"
+                    >
+                      Status
+                    </th>
+                    <th
+                      className="px-5 py-3 text-left text-caption text-muted max-sm:hidden"
+                      scope="col"
+                    >
+                      Data inicial
+                    </th>
+                    <th
+                      className="px-5 py-3 text-right text-caption text-muted max-sm:w-px max-sm:px-2 max-sm:whitespace-nowrap"
+                      scope="col"
+                    >
+                      Saldo inicial
+                    </th>
+                    <th
+                      className="px-5 py-3 text-right text-caption text-muted max-sm:w-px max-sm:px-2 max-sm:whitespace-nowrap"
+                      scope="col"
+                    >
+                      <span className="sr-only">Ações</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredAccounts.map((account) => (
+                    <tr className="border-b border-border last:border-b-0" key={account.id}>
+                      <td className="px-5 py-4 align-middle max-sm:w-full max-sm:max-w-0 max-sm:px-2 max-sm:py-3">
+                        <span className="block text-body-strong wrap-anywhere text-foreground sm:truncate">
+                          {account.nome}
+                        </span>
+                        <span className="mt-1 block text-caption text-muted">{account.moeda}</span>
+                        <span className="mt-2 block sm:hidden">
                           <AccountStatus isActive={account.ativo} />
-                        </td>
-                        <td className="px-5 py-4 align-middle text-body text-muted max-sm:hidden">
-                          {formatInitialBalanceDate(account.dataSaldoInicial)}
-                        </td>
-                        <td className="px-5 py-4 text-right align-middle text-body-strong text-foreground tabular-nums max-sm:px-4">
-                          {formatAccountBalance(account.saldoInicial, account.moeda)}
-                        </td>
-                        <td className="px-5 py-4 align-middle max-sm:px-4">
-                          <div className="flex items-center justify-end gap-1">
-                            <Button
-                              aria-label={`Editar conta ${account.nome}`}
-                              isDisabled={pendingAccountId !== null}
-                              isIconOnly
-                              onPress={() => handleEdit(account)}
-                              size="sm"
-                              variant="ghost"
-                            >
-                              <PencilSimpleIcon aria-hidden="true" />
-                            </Button>
-                            <Switch
-                              aria-label={`${account.ativo ? "Inativar" : "Ativar"} conta ${account.nome}`}
-                              isDisabled={pendingAccountId !== null}
-                              isSelected={account.ativo}
-                              onChange={(nextActive) => handleAccountToggle(account, nextActive)}
-                            />
-                            {pendingAccountId === account.id && (
-                              <span className="sr-only">Salvando alteração</span>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <AccountsEmptyState hasAccounts={accounts.length > 0} status={accountStatus} />
-            )}
-          </CardBody>
-        </Card>
-      </div>
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 align-middle max-sm:hidden">
+                        <AccountStatus isActive={account.ativo} />
+                      </td>
+                      <td className="px-5 py-4 align-middle text-body text-muted max-sm:hidden">
+                        {formatInitialBalanceDate(account.dataSaldoInicial)}
+                      </td>
+                      <td className="px-5 py-4 text-right align-middle text-body-strong text-foreground tabular-nums max-sm:w-px max-sm:px-2 max-sm:py-3 max-sm:whitespace-nowrap">
+                        {formatAccountBalance(account.saldoInicial, account.moeda)}
+                      </td>
+                      <td className="px-5 py-4 align-middle max-sm:w-px max-sm:px-2 max-sm:py-3">
+                        <div className="flex items-center justify-end gap-1">
+                          <Button
+                            aria-label={`Editar conta ${account.nome}`}
+                            className="max-md:[--button-height:var(--spacing-touch)]"
+                            isDisabled={pendingAccountId !== null}
+                            isIconOnly
+                            onPress={() => handleEdit(account)}
+                            size="sm"
+                            variant="ghost"
+                          >
+                            <PencilSimpleIcon aria-hidden="true" />
+                          </Button>
+                          <Switch
+                            aria-label={`${account.ativo ? "Inativar" : "Ativar"} conta ${account.nome}`}
+                            isDisabled={pendingAccountId !== null}
+                            isSelected={account.ativo}
+                            onChange={(nextActive) => handleAccountToggle(account, nextActive)}
+                          />
+                          {pendingAccountId === account.id && (
+                            <span className="sr-only">Salvando alteração</span>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <AccountsEmptyState hasAccounts={accounts.length > 0} status={accountStatus} />
+          )}
+        </CardBody>
+      </Card>
 
       {editorAccount !== undefined && (
         <AccountEditorModal
@@ -398,7 +393,7 @@ function AccountsPage() {
         }}
         pendingToggle={pendingToggle}
       />
-    </section>
+    </PageContainer>
   );
 }
 

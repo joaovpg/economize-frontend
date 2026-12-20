@@ -120,6 +120,40 @@ _Evitar_: saldo atual, saldo do banco
 Saldo do dia no último dia do mês consultado.
 _Evitar_: saldo final, saldo previsto
 
+## Orçamentos
+
+**Orçamento**:
+Limite de gasto em BRL para uma ou mais categorias, incluindo suas descendentes, que se repete a cada período do orçamento.
+_Evitar_: meta, teto, limite da categoria
+
+**Período do orçamento**:
+Sequência de N meses consecutivos, de 1 a 12, contada a partir do mês inicial do orçamento; não existe período antes do mês inicial.
+_Evitar_: ciclo, competência, frequência
+
+**Período de referência**:
+Período do orçamento que contém o mês selecionado na tela de orçamentos (por padrão, o mês atual) ou, quando o orçamento ainda não começou nesse mês, o primeiro período.
+_Evitar_: período atual, período corrente
+
+**Realizado**:
+Soma das despesas efetivadas das categorias do orçamento no período.
+_Evitar_: gasto, pago
+
+**Planejado**:
+Soma das despesas planejadas e das ocorrências virtuais das categorias do orçamento no período; compromissos futuros que já reduzem o disponível.
+_Evitar_: previsto, pendente
+
+**Consumido**:
+Realizado somado ao planejado.
+_Evitar_: total gasto, utilizado
+
+**Disponível**:
+Limite menos o consumido; fica negativo quando o orçamento é excedido.
+_Evitar_: saldo do orçamento, restante
+
+**Excedido**:
+Condição do período em que o consumido ultrapassa o limite; consumir exatamente o limite não é exceder.
+_Evitar_: estourado, negativo
+
 ## Dados exibidos
 
 **Dado demonstrativo**:

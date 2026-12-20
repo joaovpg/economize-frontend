@@ -65,6 +65,16 @@
 - Select: `isSearchable` mostra uma busca no topo da lista e filtra pelo texto. Use em contas e categorias. O botão mostra o `textValue` do item escolhido. Sem resultado, a lista mostra "Nenhuma opção encontrada".
 - Ícone decorativo dentro da caixa é `FieldIcon`; botão de ação dentro da caixa (olho da senha, calendário, stepper) é `FieldButton`.
 
+## Layout de páginas
+
+- Telas privadas usam `PageContainer` (`src/components/PageContainer.tsx`), que centraliza o conteúdo
+  até `max-w-7xl`, aplica o padding e o ritmo vertical (`gap-6 lg:gap-8`). O `<main>` vem do layout
+  privado; a tela não cria outro `<main>`. O Resumo ainda tem moldura própria, com barra lateral de
+  filtros fixa; ao migrá-lo, use `PageContainer`.
+- Não há eyebrow no título: `PageHeading` recebe só `title`, `description` e `id`.
+- Cabeçalho da tela (título e ações) empilha abaixo de `md` e fica em linha a partir de `md`, em
+  todas as telas privadas. Não use `sm:` para esse cabeçalho.
+
 ## Responsividade
 
 - Escreva mobile-first: o estilo base vale para o celular, e `sm:`, `md:` e `lg:` ampliam o layout.
@@ -90,6 +100,13 @@
 - Campos digitáveis usam `text-body max-md:text-md`: 16px no celular evitam o zoom automático do iOS.
 - `Button` e links compartilham `src/components/Button/buttonStyles.ts`; mudar a tipografia base do
   botão também muda os links.
+
+## Gráficos e larguras dinâmicas
+
+- Gráficos usam TanStack Charts (`@tanstack/charts`, com o adaptador React de `@tanstack/charts/react`). A definição é criada com `defineChart` dentro de `useMemo`, e o componente `Chart` recebe `ariaLabel`, que descreve o gráfico para leitores de tela, e `height`.
+- Cores de marcas e linhas vêm dos tokens do tema, como `var(--color-brand)`, nas opções das marcas (`fill`, `stroke`, `range`). Não use valores hexadecimais nem cores de tema fixas no código.
+- O tooltip é o `tooltip` embutido do pacote: o `content` devolve o título e as linhas de valores.
+- Larguras calculadas em tempo de execução (barras de progresso) usam a variável CSS `--pct`: `style={{ "--pct": "42%" }}` com a classe `w-(--pct)`. A propriedade é tipada em `src/types/react-css-properties.d.ts`.
 
 ## Ícones
 

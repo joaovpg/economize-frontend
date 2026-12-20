@@ -79,23 +79,25 @@ function SummaryPage({ accounts, categories }: SummaryPageProps) {
   return (
     <section className="min-w-0" aria-labelledby="summary-title">
       <div className="grid min-w-0 grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)] items-start max-md:block">
-        <TransactionFilters
-          ariaLabel="Filtros do resumo"
-          accounts={accounts}
-          categories={categories}
-          filterId="summary-filters"
-          isOpen={isFiltersOpen}
-          onApply={handleApplyFilters}
-          onClear={handleClearFilters}
-          onClose={() => setIsFiltersOpen(false)}
-          value={{
-            accounts: search.accounts,
-            categories: search.categories,
-            includePreviousBalance: search.includePreviousBalance,
-            month: search.month,
-            q: search.q,
-          }}
-        />
+        <div className="self-stretch pt-6 max-md:contents">
+          <TransactionFilters
+            ariaLabel="Filtros do resumo"
+            accounts={accounts}
+            categories={categories}
+            filterId="summary-filters"
+            isOpen={isFiltersOpen}
+            onApply={handleApplyFilters}
+            onClear={handleClearFilters}
+            onClose={() => setIsFiltersOpen(false)}
+            value={{
+              accounts: search.accounts,
+              categories: search.categories,
+              includePreviousBalance: search.includePreviousBalance,
+              month: search.month,
+              q: search.q,
+            }}
+          />
+        </div>
 
         <div className="min-w-0 px-6 pt-8 pb-10 max-md:px-4 max-md:pt-6 max-md:pb-8">
           <header className="mb-6 flex items-end justify-between gap-4 max-md:mb-4 max-md:grid max-md:items-start max-md:gap-4">

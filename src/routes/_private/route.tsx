@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 
+import { ListBulletsIcon } from "@phosphor-icons/react/dist/csr/ListBullets";
 import { SignOutIcon } from "@phosphor-icons/react/dist/csr/SignOut";
+import { WalletIcon } from "@phosphor-icons/react/dist/csr/Wallet";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
 import { Button } from "../../components/Button";
 import { Link } from "../../components/Link";
@@ -45,11 +47,43 @@ function LogoutButton() {
   );
 }
 
+function PrivateNavigation() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const items = [
+    { icon: <ListBulletsIcon aria-hidden="true" />, label: "Transações", to: "/transactions" },
+    { icon: <WalletIcon aria-hidden="true" />, label: "Orçamentos", to: "/budgets" },
+  ] as const;
+
+  return (
+    <nav aria-label="Principal" className="flex items-center gap-1 max-md:justify-self-center">
+      {items.map((item) => {
+        const isActive = pathname.startsWith(item.to);
+
+        return (
+          <Link
+            active={isActive}
+            aria-current={isActive ? "page" : undefined}
+            aria-label={item.label}
+            key={item.to}
+            leadingIcon={item.icon}
+            linkVariant="navigation"
+            preload="intent"
+            to={item.to}
+            variant="ghost"
+          >
+            <span className="max-sm:sr-only">{item.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 function PrivateLayout() {
   return (
     <div className="min-h-svh overflow-x-clip bg-canvas text-foreground selection:bg-brand-soft selection:text-brand-hover">
       <div className="min-h-svh w-full">
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-border bg-surface px-5 py-4 max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-3 max-md:p-4">
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-border bg-surface px-5 py-4 max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)_auto] max-md:gap-3 max-md:p-4">
           <Link
             className="justify-start! whitespace-nowrap"
             linkVariant="compactBrand"
@@ -60,6 +94,9 @@ function PrivateLayout() {
             <LogoMark />
             <span>economize</span>
           </Link>
+          <div className="flex items-center gap-4 md:flex-1 md:justify-end">
+            <PrivateNavigation />
+          </div>
           <LogoutButton />
         </header>
 

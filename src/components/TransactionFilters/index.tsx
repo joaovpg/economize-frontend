@@ -29,7 +29,7 @@ import { MonthYearFilter } from "../MonthYearFilter";
 
 // Estilo da barra lateral. No modo modal o componente não usa Card: corpo e rodapé vêm do Modal.
 const filtersStyles = tv({
-  base: "sticky top-6 w-auto self-start my-6 ml-6 max-h-[calc(100svh-3rem)] overflow-auto max-md:static max-md:mx-4 max-md:mt-0 max-md:mb-4 max-md:max-h-none",
+  base: "sticky top-6 w-auto self-start max-h-[calc(100svh-3rem)] overflow-auto max-md:static max-md:mx-4 max-md:mt-0 max-md:mb-4 max-md:max-h-none",
   variants: {
     open: {
       false: "max-md:hidden",

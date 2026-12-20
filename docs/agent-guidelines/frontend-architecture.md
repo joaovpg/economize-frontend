@@ -3,7 +3,7 @@
 ## Organização
 
 - `src/routes/` contém os módulos de rota e as telas específicas de cada rota. Use o prefixo `-` em arquivos e diretórios auxiliares exclusivos da rota para excluí-los da geração de rotas.
-- Os layouts de grupo ficam em `src/routes/_public/route.tsx` e `src/routes/_private/route.tsx`.
+- Os layouts de grupo ficam em `src/routes/_public/route.tsx` e `src/routes/_private/route.tsx`. O layout privado já renderiza o `<main>`; as telas com layout de página envolvem seu conteúdo em `PageContainer` (ver [Layout de páginas](ui-and-styling.md#layout-de-páginas)).
 - `src/components/` contém componentes reutilizáveis entre telas. Os campos de formulário ficam em `src/components/fields/`, montados a partir dos primitivos de `src/components/primitives/` (ver [Campos de formulário](ui-and-styling.md#campos-de-formulário)).
 - `src/lib/` contém acesso a dados, schemas e funções compartilhadas, incluindo o cliente HTTP Ky e o `ApiError`.
 - Schemas de formulário ficam nos `-components` da rota (por exemplo, `transaction-form.ts`); os `contracts.ts` dos serviços guardam somente os contratos da API.
@@ -22,7 +22,7 @@
 - Mantenha na URL o estado da tela que precisa ser compartilhado ou restaurado, validando os search params com `validateSearch`. Use `loaderDeps` somente para valores que afetam os dados carregados. No resumo, o mês afeta o loader; os demais filtros são aplicados localmente.
 - Use os loaders para garantir as consultas necessárias à entrada da rota com `context.queryClient.query(queryOptions)`. Não sobrescreva `staleTime` no loader: a política de cache fica nas query options. As telas devem ler os dados com `useSuspenseQuery(...)`, deixando cache, deduplicação e atualização sob responsabilidade do TanStack Query.
 - Mantenha `queryOptions` e query keys próximas dos serviços de domínio em `src/services/<domínio>/queries.ts`. Toda variável usada pela função de consulta deve estar na query key, e a função deve encaminhar o `signal` recebido pelo TanStack Query ao serviço HTTP.
-- Política de cache: contas e categorias usam `staleTime` de 5 minutos; transações usam 30 segundos. O retry do `QueryClient` fica desligado, porque a política de retry HTTP fica centralizada no Ky.
+- Política de cache: contas e categorias usam `staleTime` de 5 minutos; transações e orçamentos usam 30 segundos. O retry do `QueryClient` fica desligado, porque a política de retry HTTP fica centralizada no Ky.
 - Após uma operação mutável, use `useMutation` e invalide a query do domínio com `queryClient.invalidateQueries(...)`. Não use `router.invalidate()` para substituir a invalidação do estado de servidor.
 - Mantenha `PrivateLayout` sem guard de sessão: a API valida a sessão. O grupo `_private` organiza as telas e não comprova autenticação.
 
@@ -50,3 +50,14 @@ O `QueryClient` único é criado em `src/main.tsx`, fornecido pelo `QueryClientP
 - O card de saldos destaca o Saldo de hoje no mês atual, calculado no frontend a partir do saldo de abertura mais os itens visíveis com data financeira até hoje, independentemente da situação. Nos demais meses, destaca o Saldo projetado. Com recorte ou sem o saldo anterior, o cálculo parte de zero, como a projeção.
 - A tabela de transações é mobile first: em telas pequenas, cada linha se reorganiza como um bloco legível, sem rolagem horizontal.
 - O resumo permanece com estado vazio até a API oferecer uma consulta própria de resumo. Não há dados demonstrativos nem fallback fictício.
+
+## Orçamentos
+
+- O serviço fica em `src/services/budgets/`: `getOrcamentos`, `postOrcamento`, `putOrcamento`, `deleteOrcamento` e `getOrcamentoPeriodos`, com contratos Zod. `getOrcamento` existe no serviço, mas nenhuma tela o usa, porque não há rota de detalhe.
+- A tela `/budgets` é a única rota do domínio. O mês de referência fica em `month` nos search params, validado com `validateSearch` (ausente ou inválido cai no mês atual, como em Transações). O `loaderDeps` repassa esse mês ao loader, que garante a lista de orçamentos do mês e a lista de categorias completa (ativas e inativas), para exibir associações já inativadas. A tela lê com `useSuspenseQuery`. Trocar o mês navega com o novo `month`, como em Transações.
+- A lista é enviada à API como `mes` (`yyyy-MM`), e a chave da consulta inclui o mês: `[...budgetsQueryKey, "list", { mes }]`. Cada orçamento traz em `periodoReferencia` o período que contém o mês selecionado; um orçamento que ainda não começou nesse mês retorna o primeiro período. O badge "Começa em" compara `mesInicial` com o mês selecionado, não com o mês atual. A lista não depende do mês; só o período muda.
+- Não há rota de detalhe. Cadastro, edição, exclusão e histórico são modais. Os controles do histórico (`ate` e `quantidade`) ficam no estado local do modal, não na URL: o histórico é apenas uma consulta sobre a definição atual do orçamento. `ate` começa no mês selecionado na tela e pode ser alterado dentro do modal.
+- O cache usa `staleTime` de 30 segundos, como as transações, porque o consumo depende delas. A chave do histórico inclui `ate` e `quantidade`. Toda mutação de orçamento invalida `budgetsQueryKey`, o que cobre todos os meses da lista. As mutações de transação ainda não invalidam os orçamentos: após uma alteração de transação, o consumo só é atualizado quando o cache vence e a consulta roda de novo, na montagem ou no foco da janela.
+- Categorias: só categorias ativas podem ser adicionadas. Uma associação já existente e depois inativada permanece na lista, marcada como "inativa". Escolher uma categoria inclui as descendentes: as que já estavam escolhidas saem da lista com aviso, e as descendentes de uma categoria escolhida ficam desabilitadas.
+- O formulário guarda o mês inicial em `yyyy-MM` e o converte para `Temporal.PlainYearMonth` só na fronteira do `MonthYearFilter`. Erros de campo do Problem Details são aplicados ao campo correspondente (`mesesPorPeriodo` vai para "Meses por período"); os demais aparecem no topo do modal.
+- O item "Orçamentos" do cabeçalho privado fica ao lado de "Transações".
