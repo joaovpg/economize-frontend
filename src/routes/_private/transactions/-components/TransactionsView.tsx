@@ -1,7 +1,5 @@
 import { type ReactNode, type RefObject } from "react";
 
-import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
-import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { FunnelIcon } from "@phosphor-icons/react/dist/csr/Funnel";
 import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 
@@ -9,6 +7,8 @@ import { Button } from "../../../../components/Button";
 import { Card } from "../../../../components/Card";
 import { FilterChip } from "../../../../components/FilterChip";
 import { Modal, ModalHeader, ModalTitle } from "../../../../components/Modal";
+import { MonthYearFilter } from "../../../../components/MonthYearFilter";
+import { PageContainer } from "../../../../components/PageContainer";
 import { PageHeading } from "../../../../components/PageHeading";
 import { TransactionFilters } from "../../../../components/TransactionFilters";
 import {
@@ -17,11 +17,7 @@ import {
   type TransactionFilterFormData,
   type TransactionSearch,
 } from "../../../../lib/transaction-filters";
-import {
-  isYearMonthWithinApiFormat,
-  toYearMonth,
-  type TransactionMonth,
-} from "../../../../lib/transaction-month";
+import { type TransactionMonth } from "../../../../lib/transaction-month";
 import { type ContaResponse } from "../../../../services/accounts/contracts";
 import { type CategoriaResponse } from "../../../../services/categories/contracts";
 import {
@@ -53,57 +49,6 @@ type TransactionsViewProps = {
   selectedMonth: TransactionMonth;
 };
 
-function MonthStepper({
-  className,
-  onChange,
-  value,
-}: {
-  className?: string;
-  onChange: (value: TransactionMonth) => void;
-  value: TransactionMonth;
-}) {
-  const previousMonth = value.subtract({ months: 1 });
-  const nextMonth = value.add({ months: 1 });
-
-  return (
-    <fieldset
-      className={[
-        "flex min-w-0 items-center justify-between gap-2 rounded-control border border-border bg-surface p-1",
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
-      <legend className="sr-only">Selecionar mês</legend>
-      <Button
-        aria-label="Mês anterior"
-        shape="segment"
-        isDisabled={!isYearMonthWithinApiFormat(previousMonth)}
-        isIconOnly
-        onPress={() => onChange(previousMonth)}
-        size="sm"
-        variant="ghost"
-      >
-        <CaretLeftIcon aria-hidden="true" />
-      </Button>
-      <span className="min-w-month text-center text-body-strong text-foreground">
-        {getMonthLabel(toYearMonth(value))}
-      </span>
-      <Button
-        aria-label="Próximo mês"
-        shape="segment"
-        isDisabled={!isYearMonthWithinApiFormat(nextMonth)}
-        isIconOnly
-        onPress={() => onChange(nextMonth)}
-        size="sm"
-        variant="ghost"
-      >
-        <CaretRightIcon aria-hidden="true" />
-      </Button>
-    </fieldset>
-  );
-}
-
 function TransactionsHeader({
   data,
   filterTriggerRef,
@@ -128,20 +73,20 @@ function TransactionsHeader({
 >) {
   return (
     <>
-      <header className="flex items-start justify-between gap-5 max-md:flex-col max-md:gap-4 sm:items-end">
+      <header className="flex flex-col items-start gap-4 md:flex-row md:items-end md:justify-between md:gap-5">
         <PageHeading
           description={<>Movimentações de {getMonthLabel(data.inicio)}.</>}
           id="transactions-title"
           title="Transações"
         />
-        <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end">
-          <MonthStepper
-            className="w-full sm:w-auto"
+        <div className="grid w-full gap-2 md:flex md:w-auto md:flex-wrap md:items-center md:justify-end">
+          <MonthYearFilter
+            className="w-full md:w-auto"
             onChange={onMonthChange}
             value={selectedMonth}
           />
           <Button
-            className="w-full sm:w-auto"
+            className="w-full md:w-auto"
             leadingIcon={<PlusIcon aria-hidden="true" />}
             onPress={onOpenCreation}
           >
@@ -315,14 +260,14 @@ function TransactionsFrame({
 }) {
   return (
     <>
-      <div className="mx-auto grid w-full max-w-7xl min-w-0 items-start lg:grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)]">
-        <div className="hidden lg:block">
-          <FiltersRail {...props} />
+      <PageContainer aria-labelledby="transactions-title">
+        <div className="grid min-w-0 max-lg:items-start lg:grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)] lg:gap-x-8">
+          <div className="hidden lg:block">
+            <FiltersRail {...props} />
+          </div>
+          <div className="flex min-w-0 flex-col gap-6 lg:gap-8">{children}</div>
         </div>
-        <main className="min-w-0 px-4 pt-6 pb-8 sm:px-6 lg:px-8 lg:pt-8 lg:pb-10">
-          <div className="flex w-full min-w-0 flex-col gap-6 lg:gap-8">{children}</div>
-        </main>
-      </div>
+      </PageContainer>
       <div className="lg:hidden">
         <MobileFilterModal {...props} onClose={props.onCloseFilters} />
       </div>

@@ -11,6 +11,7 @@ import { Card, CardBody, CardHeader } from "../../../components/Card";
 import { TextField } from "../../../components/fields/TextField";
 import { InlineMessage } from "../../../components/InlineMessage";
 import { Link } from "../../../components/Link";
+import { PageContainer } from "../../../components/PageContainer";
 import { PageHeading } from "../../../components/PageHeading";
 import { isApiError } from "../../../lib/api-errors";
 import { putCategoria } from "../../../services/categories/api";
@@ -120,79 +121,72 @@ function CategoriesPage() {
   };
 
   return (
-    <section
-      aria-labelledby="categories-title"
-      className="flex min-w-0 flex-col px-6 pt-8 pb-10 max-md:px-4 max-md:pt-6 max-md:pb-8"
-    >
-      <div className="flex w-full max-w-7xl flex-col gap-6 self-center">
-        <Link
-          leadingIcon={<ArrowLeftIcon aria-hidden="true" />}
-          linkVariant="back"
-          to="/transactions"
-          size="sm"
-          variant="link"
+    <PageContainer aria-labelledby="categories-title">
+      <Link
+        leadingIcon={<ArrowLeftIcon aria-hidden="true" />}
+        linkVariant="back"
+        to="/transactions"
+        size="sm"
+        variant="link"
+      >
+        Voltar para transações
+      </Link>
+
+      <header className="flex flex-col items-start gap-4 md:flex-row md:items-end md:justify-between md:gap-5">
+        <PageHeading
+          description="Organize a forma como suas transações aparecem no Economize."
+          id="categories-title"
+          title="Categorias"
+        />
+        <Button
+          className="w-full md:w-auto"
+          isDisabled={pendingCategoryId !== null}
+          leadingIcon={<PlusIcon aria-hidden="true" />}
+          onPress={handleOpenCreate}
+          size="md"
         >
-          Voltar para transações
-        </Link>
+          Nova categoria
+        </Button>
+      </header>
 
-        <header className="flex items-end justify-between gap-5 max-sm:flex-col max-sm:items-start max-sm:gap-4">
-          <PageHeading
-            description="Organize a forma como suas transações aparecem no Economize."
-            id="categories-title"
-            title="Categorias"
+      {feedback && <InlineMessage>{feedback}</InlineMessage>}
+      {toggleError && !pendingToggle && <InlineMessage tone="danger">{toggleError}</InlineMessage>}
+
+      <Card as="section" aria-labelledby="categories-list-title">
+        <CardHeader className="flex flex-col items-start">
+          <TextField
+            label="Pesquisar categoria"
+            leadingIcon={<MagnifyingGlassIcon aria-hidden="true" />}
+            onChange={setCategorySearch}
+            placeholder="Nome da categoria"
+            type="search"
+            reserveErrorSpace={false}
+            value={categorySearch}
           />
-          <Button
-            className={"w-full md:w-auto"}
-            isDisabled={pendingCategoryId !== null}
-            leadingIcon={<PlusIcon aria-hidden="true" />}
-            onPress={handleOpenCreate}
-            size="sm"
-          >
-            Nova categoria
-          </Button>
-        </header>
-
-        {feedback && <InlineMessage>{feedback}</InlineMessage>}
-        {toggleError && !pendingToggle && (
-          <InlineMessage tone="danger">{toggleError}</InlineMessage>
-        )}
-
-        <Card as="section" aria-labelledby="categories-list-title">
-          <CardHeader className="flex flex-col items-start">
-            <TextField
-              label="Pesquisar categoria"
-              leadingIcon={<MagnifyingGlassIcon aria-hidden="true" />}
-              onChange={setCategorySearch}
-              placeholder="Nome da categoria"
-              type="search"
-              reserveErrorSpace={false}
-              value={categorySearch}
-            />
-            <div className="flex w-full flex-col justify-between gap-4 md:flex-row md:items-end">
-              <div className="flex w-full min-w-0 flex-col gap-2 md:w-auto">
-                <h2 className="text-title text-foreground" id="categories-list-title">
-                  Suas categorias
-                </h2>
-                <p className="text-caption text-muted">
-                  Categorias inativas podem ser reativadas quando necessário.
-                </p>
-              </div>
-              <span className="shrink-0 text-caption text-muted">
-                {activeCategoryCount} ativas · {inactiveCategoryCount} inativas
-              </span>
+          <div className="flex w-full flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="flex w-full min-w-0 flex-col gap-2 md:w-auto">
+              <h2 className="text-title text-foreground" id="categories-list-title">
+                Suas categorias
+              </h2>
+              <p className="text-caption text-muted">
+                Categorias inativas podem ser reativadas quando necessário.
+              </p>
             </div>
-          </CardHeader>
-          <CardBody>
-            <CategoryManagementTree
-              categories={categories}
-              onEdit={handleEdit}
-              onToggle={handleCategoryToggle}
-              pendingCategoryId={pendingCategoryId}
-              searchQuery={categorySearch}
-            />
-          </CardBody>
-        </Card>
-      </div>
+            <span className="shrink-0 text-caption text-muted">
+              {activeCategoryCount} ativas · {inactiveCategoryCount} inativas
+            </span>
+          </div>
+        </CardHeader>
+        <CardBody>
+          <CategoryManagementTree
+            categories={categories}
+            onEdit={handleEdit}
+            onToggle={handleCategoryToggle}
+            pendingCategoryId={pendingCategoryId}
+            searchQuery={categorySearch}
+          />
+        </CardBody>
+      </Card>
 
       {editorCategory !== undefined && (
         <CategoryEditorModal
@@ -218,7 +212,7 @@ function CategoriesPage() {
         }}
         pendingToggle={pendingToggle}
       />
-    </section>
+    </PageContainer>
   );
 }
 

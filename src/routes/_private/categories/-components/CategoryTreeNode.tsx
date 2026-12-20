@@ -39,7 +39,7 @@ export function CategoryTreeNode({
             )}
           />
           <div className="flex min-w-0 flex-col gap-1">
-            <span className="truncate text-body-strong text-foreground">{node.nome}</span>
+            <span className="text-body-strong wrap-anywhere text-foreground">{node.nome}</span>
             <span className="flex flex-wrap items-center gap-2 text-caption text-muted">
               <span
                 className={cn(
@@ -62,6 +62,7 @@ export function CategoryTreeNode({
         <div className="flex shrink-0 items-center gap-1">
           <Button
             aria-label={`Editar categoria ${node.nome}`}
+            className="max-md:[--button-height:var(--spacing-touch)]"
             isDisabled={pendingCategoryId !== null}
             isIconOnly
             onPress={() => onEdit(node)}
@@ -80,7 +81,7 @@ export function CategoryTreeNode({
         </div>
       </div>
       {node.children.length > 0 && (
-        <ul className="ml-4 flex list-none flex-col gap-2 border-l border-border pl-3">
+        <ul className="ml-2 flex list-none flex-col gap-2 border-l border-border pl-2 md:ml-4 md:pl-3">
           {node.children.map((child) => (
             <CategoryTreeNode
               key={child.id}

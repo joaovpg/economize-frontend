@@ -17,6 +17,7 @@ import { Route as PrivateSummaryRouteImport } from './routes/_private/summary'
 import { Route as PublicCadastroRouteImport } from './routes/_public/cadastro'
 import { Route as PublicLoginRouteImport } from './routes/_public/login'
 import { Route as PrivateAccountsIndexRouteImport } from './routes/_private/accounts/index'
+import { Route as PrivateBudgetsIndexRouteImport } from './routes/_private/budgets/index'
 import { Route as PrivateCategoriesIndexRouteImport } from './routes/_private/categories/index'
 import { Route as PrivateTransactionsIndexRouteImport } from './routes/_private/transactions/index'
 
@@ -58,6 +59,11 @@ const PrivateAccountsIndexRoute = PrivateAccountsIndexRouteImport.update({
   path: '/accounts/',
   getParentRoute: () => PrivateRouteRoute,
 } as any)
+const PrivateBudgetsIndexRoute = PrivateBudgetsIndexRouteImport.update({
+  id: '/budgets/',
+  path: '/budgets/',
+  getParentRoute: () => PrivateRouteRoute,
+} as any)
 const PrivateCategoriesIndexRoute = PrivateCategoriesIndexRouteImport.update({
   id: '/categories/',
   path: '/categories/',
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/cadastro': typeof PublicCadastroRoute
   '/login': typeof PublicLoginRoute
   '/accounts/': typeof PrivateAccountsIndexRoute
+  '/budgets/': typeof PrivateBudgetsIndexRoute
   '/categories/': typeof PrivateCategoriesIndexRoute
   '/transactions/': typeof PrivateTransactionsIndexRoute
 }
@@ -87,6 +94,7 @@ export interface FileRoutesByTo {
   '/cadastro': typeof PublicCadastroRoute
   '/login': typeof PublicLoginRoute
   '/accounts': typeof PrivateAccountsIndexRoute
+  '/budgets': typeof PrivateBudgetsIndexRoute
   '/categories': typeof PrivateCategoriesIndexRoute
   '/transactions': typeof PrivateTransactionsIndexRoute
 }
@@ -100,6 +108,7 @@ export interface FileRoutesById {
   '/_public/cadastro': typeof PublicCadastroRoute
   '/_public/login': typeof PublicLoginRoute
   '/_private/accounts/': typeof PrivateAccountsIndexRoute
+  '/_private/budgets/': typeof PrivateBudgetsIndexRoute
   '/_private/categories/': typeof PrivateCategoriesIndexRoute
   '/_private/transactions/': typeof PrivateTransactionsIndexRoute
 }
@@ -112,6 +121,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/login'
     | '/accounts/'
+    | '/budgets/'
     | '/categories/'
     | '/transactions/'
   fileRoutesByTo: FileRoutesByTo
@@ -122,6 +132,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/login'
     | '/accounts'
+    | '/budgets'
     | '/categories'
     | '/transactions'
   id:
@@ -134,6 +145,7 @@ export interface FileRouteTypes {
     | '/_public/cadastro'
     | '/_public/login'
     | '/_private/accounts/'
+    | '/_private/budgets/'
     | '/_private/categories/'
     | '/_private/transactions/'
   fileRoutesById: FileRoutesById
@@ -202,6 +214,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateAccountsIndexRouteImport
       parentRoute: typeof PrivateRouteRoute
     }
+    '/_private/budgets/': {
+      id: '/_private/budgets/'
+      path: '/budgets'
+      fullPath: '/budgets/'
+      preLoaderRoute: typeof PrivateBudgetsIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
     '/_private/categories/': {
       id: '/_private/categories/'
       path: '/categories'
@@ -223,6 +242,7 @@ interface PrivateRouteRouteChildren {
   PrivateProfileRoute: typeof PrivateProfileRoute
   PrivateSummaryRoute: typeof PrivateSummaryRoute
   PrivateAccountsIndexRoute: typeof PrivateAccountsIndexRoute
+  PrivateBudgetsIndexRoute: typeof PrivateBudgetsIndexRoute
   PrivateCategoriesIndexRoute: typeof PrivateCategoriesIndexRoute
   PrivateTransactionsIndexRoute: typeof PrivateTransactionsIndexRoute
 }
@@ -231,6 +251,7 @@ const PrivateRouteRouteChildren: PrivateRouteRouteChildren = {
   PrivateProfileRoute: PrivateProfileRoute,
   PrivateSummaryRoute: PrivateSummaryRoute,
   PrivateAccountsIndexRoute: PrivateAccountsIndexRoute,
+  PrivateBudgetsIndexRoute: PrivateBudgetsIndexRoute,
   PrivateCategoriesIndexRoute: PrivateCategoriesIndexRoute,
   PrivateTransactionsIndexRoute: PrivateTransactionsIndexRoute,
 }

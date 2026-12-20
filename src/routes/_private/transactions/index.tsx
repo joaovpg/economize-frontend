@@ -160,7 +160,7 @@ function TransactionsPage({ accounts, categories, data }: TransactionsPageProps)
   };
 
   return (
-    <section className="min-w-0" aria-labelledby="transactions-title">
+    <>
       <TransactionsView
         accounts={accounts}
         categories={categories}
@@ -207,7 +207,7 @@ function TransactionsPage({ accounts, categories, data }: TransactionsPageProps)
           target={deletingTarget}
         />
       )}
-    </section>
+    </>
   );
 }
 
