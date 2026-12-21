@@ -12,8 +12,9 @@ import { cn } from "../../../../utils/tailwind";
 type TransactionBalanceCardProps = {
   data: ConsultaTransacoesResponse;
   hasTransactionScope: boolean;
-  includePreviousBalance: boolean;
   items: readonly ConsultaTransacaoItem[];
+  openingBalance: number;
+  showOpeningBalance: boolean;
 };
 
 type TransactionMetrics = {
@@ -123,12 +124,11 @@ function getMetricColumnsClassName(count: number) {
 export function TransactionBalanceCard({
   data,
   hasTransactionScope,
-  includePreviousBalance,
   items,
+  openingBalance,
+  showOpeningBalance,
 }: Readonly<TransactionBalanceCardProps>) {
   const headlineId = useId();
-  const showOpeningBalance = includePreviousBalance && !hasTransactionScope;
-  const openingBalance = showOpeningBalance ? data.saldoAbertura : 0;
   const isScenario = !showOpeningBalance;
   const metrics = getTransactionMetrics(items, openingBalance);
   const today = getCurrentTransactionDate();

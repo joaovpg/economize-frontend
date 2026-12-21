@@ -108,6 +108,10 @@ _Evitar_: erro de concorrência, edição duplicada
 
 ## Saldos
 
+**Saldo de abertura**:
+Saldo de uma conta imediatamente antes do primeiro dia do período consultado; para várias contas, é a soma dos saldos de abertura delas.
+_Evitar_: saldo inicial (é o valor cadastrado na conta), saldo agregado
+
 **Saldo do dia**:
 Saldo ao fim de um dia do mês: o saldo de abertura mais tudo o que tem data financeira até aquele dia, inclusive, seja planejado ou efetivado.
 _Evitar_: saldo parcial, acumulado do dia
