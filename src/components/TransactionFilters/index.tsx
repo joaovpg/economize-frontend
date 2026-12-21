@@ -374,7 +374,7 @@ export function TransactionFilters({
           </TransactionFilterCheckbox>
           {isPreviousBalanceDisabled && (
             <p className="m-0 text-caption text-muted">
-              Disponível sem recortes de conta, categoria ou busca.
+              Disponível sem recortes de categoria ou busca.
             </p>
           )}
         </div>

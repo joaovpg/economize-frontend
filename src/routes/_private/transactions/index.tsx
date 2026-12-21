@@ -22,6 +22,7 @@ import { categoriesQueryOptions } from "../../../services/categories/queries";
 import {
   type ConsultaTransacaoItem,
   type ConsultaTransacoesResponse,
+  type SaldoAberturaConta,
 } from "../../../services/transactions/contracts";
 import { transactionsQueryOptions } from "../../../services/transactions/queries";
 import {
@@ -48,6 +49,13 @@ function getAccountIds(accountFilter: readonly string[]) {
   }
 
   return accountFilter.filter((accountId) => accountId !== allAccountsFilterValue);
+}
+
+// Soma o saldo de abertura das contas selecionadas; sem seleção, soma todas.
+function getOpeningBalance(saldos: readonly SaldoAberturaConta[], accountIds: readonly string[]) {
+  return saldos
+    .filter((saldo) => accountIds.length === 0 || accountIds.includes(saldo.contaId))
+    .reduce((total, saldo) => total + saldo.saldoAbertura, 0);
 }
 
 function handleClearFilters() {
@@ -83,10 +91,9 @@ function TransactionsPage({ accounts, categories, data }: TransactionsPageProps)
     q: filterStore.q,
   };
   const selectedAccountIds = getAccountIds(filterState.accounts);
-  const hasTransactionScope =
-    selectedAccountIds.length > 0 ||
-    filterState.categories.length > 0 ||
-    filterState.q.trim().length > 0;
+  // Só categoria e busca recortam o cenário; filtrar por conta mantém o saldo de abertura.
+  const hasTransactionScope = filterState.categories.length > 0 || filterState.q.trim().length > 0;
+  const openingBalance = getOpeningBalance(data.saldosAberturaPorConta, selectedAccountIds);
   const visibleItems = useMemo(() => {
     const normalizedSearchTerm = normalizeSearchText(filterState.q);
 
@@ -179,6 +186,7 @@ function TransactionsPage({ accounts, categories, data }: TransactionsPageProps)
         onOpenCreation={handleOpenCreation}
         onOpenFilters={() => setIsFiltersOpen(true)}
         onSearchChange={scheduleTransactionSearch}
+        openingBalance={openingBalance}
         search={filterState}
         selectedMonth={selectedMonth}
       />

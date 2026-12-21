@@ -113,11 +113,16 @@ export const consultaTransacaoItemSchema = z.looseObject({
   virtual: z.boolean().nullable().optional(),
 });
 
+export const saldoAberturaContaSchema = z.looseObject({
+  contaId: z.uuid(),
+  saldoAbertura: z.number(),
+});
+
 export const consultaTransacoesResponseSchema = z.looseObject({
   fim: yearMonthSchema,
   inicio: yearMonthSchema,
   itens: z.array(consultaTransacaoItemSchema),
-  saldoAbertura: z.number(),
+  saldosAberturaPorConta: z.array(saldoAberturaContaSchema),
 });
 
 export const getTransacoesQuerySchema = z.object({
@@ -128,6 +133,7 @@ export const getTransacoesQuerySchema = z.object({
 });
 
 export type ConsultaTransacaoItem = z.infer<typeof consultaTransacaoItemSchema>;
+export type SaldoAberturaConta = z.infer<typeof saldoAberturaContaSchema>;
 export type ConsultaTransacoesResponse = z.infer<typeof consultaTransacoesResponseSchema>;
 export type AlterarTransacaoRequest = z.infer<typeof alterarTransacaoRequestSchema>;
 export type CriarTransacaoRequest = z.infer<typeof criarTransacaoRequestSchema>;

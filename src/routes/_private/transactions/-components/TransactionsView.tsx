@@ -45,6 +45,7 @@ type TransactionsViewProps = {
   onOpenCreation: () => void;
   onOpenFilters: () => void;
   onSearchChange: (search: string) => void;
+  openingBalance: number;
   search: TransactionSearch;
   selectedMonth: TransactionMonth;
 };
@@ -277,7 +278,8 @@ function TransactionsFrame({
 
 export function TransactionsView(props: Readonly<TransactionsViewProps>) {
   const showOpeningBalance = props.search.includePreviousBalance && !props.hasTransactionScope;
-  const isScenario = props.hasTransactionScope || !props.search.includePreviousBalance;
+  const openingBalance = showOpeningBalance ? props.openingBalance : 0;
+  const isScenario = !showOpeningBalance;
   const unfilteredBalanceLabel = isScenario ? "Acumulado do mês" : "Saldo do dia";
   const balanceLabel = props.hasTransactionScope ? "Acumulado do recorte" : unfilteredBalanceLabel;
 
@@ -287,8 +289,9 @@ export function TransactionsView(props: Readonly<TransactionsViewProps>) {
       <TransactionBalanceCard
         data={props.data}
         hasTransactionScope={props.hasTransactionScope}
-        includePreviousBalance={props.search.includePreviousBalance}
         items={props.items}
+        openingBalance={openingBalance}
+        showOpeningBalance={showOpeningBalance}
       />
       {props.feedback && <p className="m-0 text-body text-success">{props.feedback}</p>}
       <TransactionList
@@ -297,7 +300,7 @@ export function TransactionsView(props: Readonly<TransactionsViewProps>) {
         items={props.items}
         onDelete={props.onDelete}
         onEdit={props.onEdit}
-        openingBalance={showOpeningBalance ? props.data.saldoAbertura : 0}
+        openingBalance={openingBalance}
         showOpeningBalance={showOpeningBalance}
         balanceLabel={balanceLabel}
         title="Movimentações"
