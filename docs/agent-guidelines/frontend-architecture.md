@@ -34,7 +34,9 @@ O `QueryClient` único é criado em `src/main.tsx`, fornecido pelo `QueryClientP
 - Requests e responses são validados na fronteira por schemas Zod, com tipos inferidos desses schemas.
 - Erros são normalizados em `ApiError` (`src/lib/api-errors.ts`) a partir do Problem Details do backend, incluindo erros HTTP, de rede, timeout e de contrato. Cancelamentos continuam sendo cancelamentos.
 - Nomes de operação seguem o domínio e a rota HTTP, como `postLogin` e `getCategorias`, para facilitar a comparação com o Swagger.
-- Retries são conservadores: não há retry automático de `POST`, `PUT` nem `DELETE`. Com Versão de edição, repetir um `PUT` ou `DELETE` só produziria conflito. O login desativa retry (`retry: { limit: 0 }`).
+- Retries são conservadores: não há retry automático de `POST`, `PUT` nem `DELETE`. Com Versão de edição, repetir um `PUT` ou `DELETE` só produziria conflito. O login é a exceção, porque repeti-lo só valida as credenciais de novo e emite outra sessão.
+- A API entra em repouso quando fica ociosa. Por isso, consultas e login são repetidos por até 60 segundos no total, com intervalos de 1 a 3 segundos, somente em `502`, `503`, `504`, falha de rede e timeout. Sem conexão no dispositivo, não há repetição. Essa política (`wakeUpPolicy`) fica em `src/lib/api.ts`.
+- `wakeUpApi()` aguarda a API sair do repouso com uma consulta sem cookies nem hooks de sessão. O layout público a chama ao ser aberto, e o cadastro a aguarda antes de enviar o `POST` uma única vez. As demais operações mutáveis não a utilizam e ainda podem falhar com a API em repouso.
 - A autenticação usa cookie com `credentials: "include"`; o JavaScript não lê cookies nem infere cabeçalhos. O token CSRF é salvo após o login, enviado no cabeçalho `X-CSRF-Token` em métodos mutáveis (exceto nas requisições públicas de autenticação) e limpo quando a API responde `401`. O cliente redireciona para `/login` nesse caso, fora das rotas públicas.
 
 ## Transações
