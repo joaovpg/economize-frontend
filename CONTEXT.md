@@ -8,6 +8,10 @@ Vocabulário compartilhado para a integração do frontend com a API do Economiz
 A API HTTP que fornece os dados persistidos e valida as operações financeiras do produto.
 _Evitar_: backend, servidor, API externa
 
+**API em repouso**:
+Estado em que a API do Economize foi suspensa por ociosidade e só volta a responder algum tempo depois de receber uma nova requisição.
+_Evitar_: API fora do ar, backend desligado, servidor caído
+
 **Contrato da API**:
 Conjunto acordado de requisições, respostas, status HTTP e problemas que define como o frontend conversa com a API do Economize.
 _Evitar_: formato do endpoint, modelo HTTP

@@ -10,6 +10,7 @@ import { Button } from "../../components/Button";
 import { Card, CardBody } from "../../components/Card";
 import { PasswordField } from "../../components/fields/PasswordField";
 import { TextField } from "../../components/fields/TextField";
+import { SlowSubmitNotice } from "../../components/SlowSubmitNotice";
 import { isApiError } from "../../lib/api-errors";
 import { postLogin } from "../../services/auth/api";
 import { loginRequestSchema, type LoginRequest } from "../../services/auth/contracts";
@@ -144,6 +145,7 @@ function LoginPage() {
           <Button className="w-full" variant="primary" type="submit" isPending={isSubmitting}>
             Entrar
           </Button>
+          <SlowSubmitNotice isSubmitting={isSubmitting} />
           <AuthConsent />
         </CardBody>
       </Card>

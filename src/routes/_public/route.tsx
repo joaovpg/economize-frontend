@@ -8,10 +8,16 @@ import { Link } from "../../components/Link";
 import LoadingPage from "../../components/LoadingPage";
 import LogoMark from "../../components/LogoMark";
 import { RouteError, RoutePending } from "../../components/RouteStates";
+import { wakeUpApi } from "../../lib/api";
 
 export const Route = createFileRoute("/_public")({
   component: PublicLayout,
   errorComponent: RouteError,
+  // Desperta a API enquanto o usuário preenche o formulário. Uma falha aqui não precisa ser
+  // exibida: o envio do formulário faz as próprias tentativas.
+  onEnter: () => {
+    wakeUpApi().catch(() => undefined);
+  },
   pendingComponent: RoutePending,
 });
 

@@ -11,6 +11,7 @@ import { Button } from "../../components/Button";
 import { Card, CardBody } from "../../components/Card";
 import { PasswordField } from "../../components/fields/PasswordField";
 import { TextField } from "../../components/fields/TextField";
+import { SlowSubmitNotice } from "../../components/SlowSubmitNotice";
 import { isApiError } from "../../lib/api-errors";
 import { postCadastro, postLogin } from "../../services/auth/api";
 import { cadastroRequestSchema } from "../../services/auth/contracts";
@@ -198,6 +199,7 @@ function RegisterPage() {
           >
             {isSubmitting ? "Enviando..." : "Criar minha conta"}
           </Button>
+          <SlowSubmitNotice isSubmitting={isSubmitting} />
           <AuthConsent />
         </CardBody>
       </Card>
