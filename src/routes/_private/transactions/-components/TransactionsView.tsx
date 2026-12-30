@@ -287,6 +287,8 @@ export function TransactionsView(props: Readonly<TransactionsViewProps>) {
     <TransactionsFrame props={props}>
       <TransactionsHeader {...props} />
       <TransactionBalanceCard
+        accountIds={props.search.accounts.filter((id) => id !== allAccountsFilterValue)}
+        accounts={props.accounts}
         data={props.data}
         hasTransactionScope={props.hasTransactionScope}
         items={props.items}
