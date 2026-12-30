@@ -55,7 +55,7 @@ Receita ou despesa única, sem repetição.
 _Evitar_: lançamento avulso, transação comum
 
 **Transferência**:
-Movimento de valor entre duas contas do usuário, com uma saída e uma entrada de mesma data, valor e situação; não tem categoria nem repetição.
+Movimento de valor entre duas contas do usuário, com um débito em uma conta e um crédito na outra, de mesma data, valor e situação; não tem categoria nem repetição.
 _Evitar_: transação entre contas
 
 **Série**:
@@ -112,6 +112,10 @@ _Evitar_: erro de concorrência, edição duplicada
 
 ## Saldos
 
+**Saldo**:
+Saldo inicial da conta mais todas as movimentações até uma data, planejadas ou efetivadas; para várias contas, é a soma dos saldos delas.
+_Evitar_: caixa, dinheiro em conta
+
 **Saldo de abertura**:
 Saldo de uma conta imediatamente antes do primeiro dia do período consultado; para várias contas, é a soma dos saldos de abertura delas.
 _Evitar_: saldo inicial (é o valor cadastrado na conta), saldo agregado
@@ -124,9 +128,23 @@ _Evitar_: saldo parcial, acumulado do dia
 Saldo do dia na data corrente, exibido junto da data; só existe no mês atual e, sem movimentação hoje, repete o do último dia com movimentação.
 _Evitar_: saldo atual, saldo do banco
 
+**Disponível real**:
+Saldo de hoje quando detalhado em duas partes: o que está no banco e na carteira e o que está nas contas de cartão. O total é o mesmo do Saldo de hoje.
+_Evitar_: disponível (é o que sobra de um orçamento), saldo líquido
+
 **Saldo projetado**:
 Saldo do dia no último dia do mês consultado.
 _Evitar_: saldo final, saldo previsto
+
+## Resumo do mês
+
+**Saída**:
+Toda despesa do mês, planejada ou efetivada, inclusive investimentos e compras feitas para outras pessoas; transferência não é saída.
+_Evitar_: gasto do mês, débito, pagamento
+
+**Reembolso**:
+Receita que devolve ao usuário algo que ele pagou, para si ou para outra pessoa; conta como entrada do mês.
+_Evitar_: estorno (devolução feita por quem vendeu), cashback
 
 ## Orçamentos
 
@@ -156,7 +174,7 @@ _Evitar_: total gasto, utilizado
 
 **Disponível**:
 Limite menos o consumido; fica negativo quando o orçamento é excedido.
-_Evitar_: saldo do orçamento, restante
+_Evitar_: saldo do orçamento, restante, disponível real
 
 **Excedido**:
 Condição do período em que o consumido ultrapassa o limite; consumir exatamente o limite não é exceder.
