@@ -16,8 +16,9 @@ import {
 
 const MAX_LINES = 2;
 
+// No celular o chip continua compacto; o `after` amplia só a área de toque, até perto do meio do vão.
 const chipClassName =
-  "inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-2 py-px text-caption text-foreground transition-colors outline-none motion-reduce:transition-none max-md:min-h-touch data-hovered:border-border-strong data-hovered:bg-surface-muted data-pressed:bg-surface-strong data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-brand";
+  "relative inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-2 py-1 text-caption text-foreground transition-colors outline-none motion-reduce:transition-none after:absolute after:-inset-1 md:py-px md:after:hidden data-hovered:border-border-strong data-hovered:bg-surface-muted data-pressed:bg-surface-strong data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-brand";
 
 /**
  * Quantos chips cabem em `maxLines` linhas. Depois de cada render, mede o DOM antes da pintura e
@@ -158,7 +159,7 @@ function ChipLines({ summary }: { summary: BudgetCategorySummary }) {
   const hiddenCount = total - visibleCount;
 
   return (
-    <div className="flex min-w-0 flex-wrap items-start gap-1" ref={containerRef}>
+    <div className="flex min-w-0 flex-wrap items-start gap-2 md:gap-1" ref={containerRef}>
       {summary.groups.slice(0, visibleCount).map((group) => (
         <CategoryChip group={group} key={group.id} />
       ))}

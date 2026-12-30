@@ -26,6 +26,8 @@
   Vale para padding, margem, gap, tamanho, inset e translate. Um valor fora dela vira token com
   nome de papel em `shape.css` (`min-h-state-loading`, `w-calendar`) ou um `calc()` com
   `var(--spacing-*)`. O alvo de toque no celular é `touch` (44px).
+  Exceção: chips em várias linhas (`BudgetCategoryChips`) ficam compactos e ampliam só a área de
+  toque com `after:`, até perto do meio do vão, para não invadir o chip vizinho.
 - Raios têm quatro papéis:
   - `rounded-sm` (4px): checkbox, tags e itens internos de segmentado;
   - `rounded-control` (8px): botões, campos, itens de menu e blocos internos de formulário;
