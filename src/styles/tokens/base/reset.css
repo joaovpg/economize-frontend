@@ -21,4 +21,9 @@
   :focus-visible {
     @apply rounded-control outline-2 outline-offset-4 outline-brand/50;
   }
+
+  /* O navegador contorna o SVG focável também no clique; o anel fica só para o foco por teclado. */
+  svg:focus:not(:focus-visible) {
+    @apply outline-none;
+  }
 }

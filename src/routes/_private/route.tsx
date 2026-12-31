@@ -1,10 +1,18 @@
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 
+import { ChartPieSliceIcon } from "@phosphor-icons/react/dist/csr/ChartPieSlice";
 import { ListBulletsIcon } from "@phosphor-icons/react/dist/csr/ListBullets";
 import { SignOutIcon } from "@phosphor-icons/react/dist/csr/SignOut";
 import { WalletIcon } from "@phosphor-icons/react/dist/csr/Wallet";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Outlet,
+  useLocation,
+  useNavigate,
+  useRouterState,
+} from "@tanstack/react-router";
+import { z } from "zod";
 
 import { Button } from "../../components/Button";
 import { Link } from "../../components/Link";
@@ -12,7 +20,11 @@ import LoadingPage from "../../components/LoadingPage";
 import LogoMark from "../../components/LogoMark";
 import { RouteError, RoutePending } from "../../components/RouteStates";
 import { clearCsrfToken } from "../../lib/csrf";
+import { yearMonthSchema, type YearMonth } from "../../lib/transaction-month";
 import { postLogout } from "../../services/auth/api";
+import { useSelectedMonthStore } from "../../stores/selected-month";
+
+const monthSearchSchema = z.object({ month: yearMonthSchema });
 
 export const Route = createFileRoute("/_private")({
   component: PrivateLayout,
@@ -29,6 +41,7 @@ function LogoutButton() {
     // O cache é limpo depois de sair da área privada para evitar refetch com a sessão encerrada.
     onSettled: async () => {
       clearCsrfToken();
+      useSelectedMonthStore.getState().reset();
       await navigate({ replace: true, to: "/login" });
       queryClient.clear();
     },
@@ -47,11 +60,34 @@ function LogoutButton() {
   );
 }
 
+/**
+ * Mantém no store o mês da tela ativa. Telas sem `month` (contas, categorias, perfil) não mudam o
+ * store, então o mês continua valendo ao voltar para Transações, Orçamentos ou Resumo.
+ */
+function useSyncSelectedMonth() {
+  const activeMonth = useRouterState({
+    select: (state): YearMonth | undefined => {
+      const parsed = monthSearchSchema.safeParse(state.matches.at(-1)?.search);
+
+      return parsed.success ? parsed.data.month : undefined;
+    },
+  });
+  const setMonth = useSelectedMonthStore((state) => state.setMonth);
+
+  useEffect(() => {
+    if (activeMonth) {
+      setMonth(activeMonth);
+    }
+  }, [activeMonth, setMonth]);
+}
+
 function PrivateNavigation() {
   const pathname = useLocation({ select: (location) => location.pathname });
+  const selectedMonth = useSelectedMonthStore((state) => state.month);
   const items = [
     { icon: <ListBulletsIcon aria-hidden="true" />, label: "Transações", to: "/transactions" },
     { icon: <WalletIcon aria-hidden="true" />, label: "Orçamentos", to: "/budgets" },
+    { icon: <ChartPieSliceIcon aria-hidden="true" />, label: "Resumo", to: "/summary" },
   ] as const;
 
   return (
@@ -68,6 +104,7 @@ function PrivateNavigation() {
             leadingIcon={item.icon}
             linkVariant="navigation"
             preload="intent"
+            search={{ month: selectedMonth }}
             to={item.to}
             variant="ghost"
           >
@@ -80,6 +117,10 @@ function PrivateNavigation() {
 }
 
 function PrivateLayout() {
+  const selectedMonth = useSelectedMonthStore((state) => state.month);
+
+  useSyncSelectedMonth();
+
   return (
     <div className="min-h-svh overflow-x-clip bg-canvas text-foreground selection:bg-brand-soft selection:text-brand-hover">
       <div className="min-h-svh w-full">
@@ -88,6 +129,7 @@ function PrivateLayout() {
             className="justify-start! whitespace-nowrap"
             linkVariant="compactBrand"
             preload="intent"
+            search={{ month: selectedMonth }}
             to="/transactions"
             aria-label="Economize, ir para transações"
           >

@@ -30,4 +30,15 @@
 
   --color-warning-value: var(--amber-700);
   --color-warning-soft-value: var(--amber-50);
+
+  /* Categorias de saída: sem verde, que fica reservado para receitas */
+  --color-category-1-value: #257de0;
+  --color-category-2-value: #f47230;
+  --color-category-3-value: #0b9fc4;
+  --color-category-4-value: #f2a600;
+  --color-category-5-value: #ee7fac;
+  --color-category-6-value: #8f5a3c;
+  --color-category-7-value: #6a4ce2;
+  --color-category-8-value: #ec4647;
+  --color-category-other-value: var(--neutral-400);
 }
