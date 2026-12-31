@@ -9,6 +9,7 @@ import {
   type TransactionSituation,
   type TransactionType,
 } from "../../../../services/transactions/shared";
+import { cn } from "../../../../utils/tailwind";
 
 const NO_ACCOUNT_OPTION = "__no_active_account__";
 const NO_CATEGORY_OPTION = "__no_category__";
@@ -250,18 +251,25 @@ export function TransactionTypeField({
  * "Repetir", para o checkbox não parecer solto no formulário.
  */
 export function TransactionSituationField({
+  className,
   description,
   isDisabled = false,
   onChange,
   value,
 }: {
+  className?: string;
   description?: string;
   isDisabled?: boolean;
   onChange: (value: TransactionSituation) => void;
   value: TransactionSituation;
 }) {
   return (
-    <div className="grid min-w-0 gap-1 rounded-control border border-border bg-surface-muted px-3 py-3">
+    <div
+      className={cn(
+        "grid min-w-0 gap-1 rounded-control border border-border bg-surface-muted px-3 py-3",
+        className,
+      )}
+    >
       <div className="flex min-h-8 items-center">
         <Checkbox
           isDisabled={isDisabled}
