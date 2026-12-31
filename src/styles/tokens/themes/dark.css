@@ -29,4 +29,15 @@
 
   --color-warning-value: oklch(86% 0.13 85);
   --color-warning-soft-value: color-mix(in oklch, oklch(66.6% 0.157 58.3) 16%, transparent);
+
+  /* Categorias de saída: os mesmos matizes do tema claro, ajustados para o fundo escuro */
+  --color-category-1-value: #338ced;
+  --color-category-2-value: #e76624;
+  --color-category-3-value: #1ba3c6;
+  --color-category-4-value: #d28e05;
+  --color-category-5-value: #e24d8b;
+  --color-category-6-value: #b07a58;
+  --color-category-7-value: #9887ef;
+  --color-category-8-value: #eb6263;
+  --color-category-other-value: var(--neutral-600);
 }

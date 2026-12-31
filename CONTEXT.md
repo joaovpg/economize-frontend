@@ -138,8 +138,32 @@ _Evitar_: saldo final, saldo previsto
 
 ## Resumo do mês
 
+**Resumo do mês**:
+Indicadores de saldo, entradas e saídas do mês exibidos junto das transações.
+_Evitar_: resumo (é a tela de gráficos), painel
+
+**Resumo**:
+Tela que explica por gráficos de onde veio e para onde foi o dinheiro do mês selecionado.
+_Evitar_: dashboard, relatório, resumo do mês
+
+**Entrada**:
+Toda receita do mês, planejada ou efetivada, inclusive reembolsos; transferência não é entrada.
+_Evitar_: budget, orçamento (é um limite de gasto), renda
+
+**Resultado**:
+Entradas menos saídas do mês; positivo, é a Sobra do mês e, negativo, é o valor Coberto pelo saldo.
+_Evitar_: lucro, balanço, saldo
+
+**Sobra do mês**:
+Valor em que as entradas superam as saídas do mês.
+_Evitar_: economia, disponível (é o que sobra de um orçamento), saldo
+
+**Coberto pelo saldo**:
+Valor em que as saídas superam as entradas do mês, pago com saldo que já existia ou que ficou negativo.
+_Evitar_: déficit, prejuízo, saldo de abertura
+
 **Saída**:
-Toda despesa do mês, planejada ou efetivada, inclusive investimentos e compras feitas para outras pessoas; transferência não é saída.
+Toda despesa do mês, planejada ou efetivada, inclusive investimentos registrados como despesa e compras feitas para outras pessoas; transferência não é saída.
 _Evitar_: gasto do mês, débito, pagamento
 
 **Reembolso**:

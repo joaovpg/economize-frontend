@@ -39,9 +39,10 @@
 - Sem gradiente, blur ou translucidez decorativa. `scrim` é a única exceção.
 - Verde esmeralda (`brand`) fica restrito a ação primária, foco, seleção e links. `muted` é a única
   cor de texto secundário.
-- Os neutros são frios (matiz 255). `success` usa a cor da marca, pois o verde indica valor positivo.
+- Os neutros são frios (matiz 255). `success` usa a cor da marca. Verde indica receita e saldo positivo; nunca aparece em categoria de despesa.
 - Verde e vermelho por sinal aparecem só em totais e métricas (cards de resumo). Valores de linha e
-  zero ficam neutros (`text-foreground`), com o sinal `+`/`−` mantido.
+  zero ficam neutros (`text-foreground`), com o sinal `+`/`−` mantido. Use o mesmo sinal de menos (`−`, U+2212) em todo texto.
+- No Resumo, verde é só receita: as entradas usam tons de `--color-success`, e as categorias de saída usam a paleta categórica (`--color-category-1` a `-8`, e `-other` para "Outras"). O saldo coberto usa `--color-warning`; a sobra do mês, verde.
 - Controles têm 40px (`h-10`) e, no `size="sm"`, 32px (`h-8`). No celular, o `md` e os campos usam
   44px (`max-md:h-touch`).
 
@@ -71,8 +72,7 @@
 
 - Telas privadas usam `PageContainer` (`src/components/PageContainer.tsx`), que centraliza o conteúdo
   até `max-w-7xl`, aplica o padding e o ritmo vertical (`gap-6 lg:gap-8`). O `<main>` vem do layout
-  privado; a tela não cria outro `<main>`. O Resumo ainda tem moldura própria, com barra lateral de
-  filtros fixa; ao migrá-lo, use `PageContainer`.
+  privado; a tela não cria outro `<main>`. O Resumo também usa `PageContainer`, com os filtros no topo.
 - Não há eyebrow no título: `PageHeading` recebe só `title`, `description` e `id`.
 - Cabeçalho da tela (título e ações) empilha abaixo de `md` e fica em linha a partir de `md`, em
   todas as telas privadas. Não use `sm:` para esse cabeçalho.
@@ -108,6 +108,9 @@
 - Gráficos usam TanStack Charts (`@tanstack/charts`, com o adaptador React de `@tanstack/charts/react`). A definição é criada com `defineChart` dentro de `useMemo`, e o componente `Chart` recebe `ariaLabel`, que descreve o gráfico para leitores de tela, e `height`.
 - Cores de marcas e linhas vêm dos tokens do tema, como `var(--color-brand)`, nas opções das marcas (`fill`, `stroke`, `range`). Não use valores hexadecimais nem cores de tema fixas no código.
 - O tooltip é o `tooltip` embutido do pacote: o `content` devolve o título e as linhas de valores.
+- Paleta categórica: `--color-category-1` a `-8` e `--color-category-other` são tokens `@theme static` (em `src/styles/tokens/semantic/colors.css`, com valores por tema), para que os gráficos os usem como `var(--color-category-N)` sem depender de classes geradas.
+- Subníveis e faixas de uma cor-base usam `color-mix(in oklab, <cor> P%, var(--color-surface))`; `oklab` mantém a mistura uniforme nos dois temas.
+- Armadilhas do TanStack Charts no Sankey: o `onSelect` recebe o `point`, e o item fica em `point.datum`. As colunas são alinhadas pela coluna lógica (`align`), e `nodeSort`/`linkSort` ficam `null` para manter a ordem do grafo. A faixa horizontal usa a curva `horizontalRibbon` (`ChartCurve`), não a curva padrão. O mark `text` não tem contorno: o halo vem de CSS no `className` do `Chart` (`paint-order` e `stroke`).
 - Larguras calculadas em tempo de execução (barras de progresso) usam a variável CSS `--pct`: `style={{ "--pct": "42%" }}` com a classe `w-(--pct)`. A propriedade é tipada em `src/types/react-css-properties.d.ts`.
 
 ## Ícones

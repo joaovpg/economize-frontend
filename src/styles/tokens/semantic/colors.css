@@ -28,3 +28,17 @@
   --color-warning: var(--color-warning-value);
   --color-warning-soft: var(--color-warning-soft-value);
 }
+
+/* Cores de categoria (Resumo): static para serem emitidas mesmo sem classe utilitária que as use
+   (o gráfico lê as cores via var() em estilos inline). Oito matizes de saída, sem verde, mais um neutro para agregados */
+@theme static {
+  --color-category-1: var(--color-category-1-value);
+  --color-category-2: var(--color-category-2-value);
+  --color-category-3: var(--color-category-3-value);
+  --color-category-4: var(--color-category-4-value);
+  --color-category-5: var(--color-category-5-value);
+  --color-category-6: var(--color-category-6-value);
+  --color-category-7: var(--color-category-7-value);
+  --color-category-8: var(--color-category-8-value);
+  --color-category-other: var(--color-category-other-value);
+}
